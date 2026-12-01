@@ -17,3 +17,12 @@ Este documento registra o histórico de interações e o suporte de ferramentas 
 - **Data:** 2026-11-20
 - **Descrição do Uso:** Apoio na organização dos caminhos relativos via `pathlib`, leitura iterativa do `data/MANIFEST.txt` e dos CSVs em `data/raw/` com `pandas`, diagnóstico de ambiente no Windows (PEP 668 no `uv` e bloqueio de DLL do `pandas` no Python 3.15 até a adoção do `.venv-312`), discussão da lógica para semanas observadas (`set` em `SE`), duplicatas, semanas esperadas (`data_iniSE` em intervalos de 7 dias), transições válidas em ordem cronológica e estruturação da saída em lista de dicionários para `results/e1_auditoria.csv`.
 - **Trechos afetados:** Função `criar_tabela()`, leitura do manifesto/CSV e lógica de cálculo/consolidação das métricas em `src/etapa01.py`.
+
+## Etapa 3: Distribuição Estacionária
+
+### 3. Módulo de cadeias de Markov e testes (`src/markov.py`, `tests/test_markov.py`)
+- **Ferramenta / Modelo:** Claude (Anthropic), Sonnet 5.5
+- **Data:** 2026-11-30
+- **Descrição do Uso:** Desenvolvimento, com o auxílio de inteligência artificial e com o objetivo de dar mais agilidade à produção do trabalho, do código da distribuição estacionária por sistema linear com normalização (`pi_sistema_linear`), por método das potências com laço explícito e critério de parada em norma L1 (`pi_potencias`), do resíduo ‖πP − π‖₁ (`residuo_estacionario`) e da verificação de matriz estocástica (`verificar_estocastica`), com comentários explicativos. Desenvolvimento dos testes que reproduzem o valor de π da Tabela 1 do enunciado com a matriz P_ref, um exemplo 2×2 resolvido à mão e a checagem de que Pᵀ − I tem posto n − 1.
+- **Validação:** Os resultados foram conferidos por testes automatizados (`pytest`): reprodução do π da Tabela 1 do enunciado com a matriz P_ref, concordância entre o sistema linear e o método das potências (a partir de e₁, e₄ e da distribuição uniforme) e um exemplo 2×2 resolvido à mão.
+- **Trechos afetados:** Todo o `src/markov.py` e todo o `tests/test_markov.py` (marcados com `[IA]` ... `[/IA]`).
