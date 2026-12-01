@@ -1,0 +1,8 @@
+# Ambientes virtuais
+.venv/
+.venv-312/
+
+# Cache do Python e do pytest
+__pycache__/
+*.pyc
+.pytest_cache/
