@@ -11,6 +11,10 @@ import pytest
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "src"))
 
 from markov import (  # noqa: E402
+    autovalores_ordenados,
+    limite_wielandt,
+    menor_k_positivo,
+    pi_autovetor,
     pi_potencias,
     pi_sistema_linear,
     residuo_estacionario,
@@ -62,6 +66,32 @@ def test_potencias_concorda_com_sistema_linear(inicio):
     pi_pot, iteracoes = pi_potencias(P_REF, np.array(inicio))
     assert np.allclose(pi_pot, pi_sis, atol=1e-10)
     assert iteracoes > 0
+
+
+def test_autovetor_concorda_com_sistema_linear():
+    # Terceiro caminho independente: autovetor à esquerda de λ = 1.
+    assert np.allclose(pi_autovetor(P_REF), pi_sistema_linear(P_REF), atol=1e-10)
+    assert np.allclose(pi_autovetor(P_REF), PI_REF, atol=1e-6)
+
+
+def test_menor_k_positivo_tabela1():
+    assert menor_k_positivo(P_REF) == 2           # Tabela 1
+    assert menor_k_positivo(P_REF) <= limite_wielandt(4)
+
+
+def test_limite_wielandt():
+    assert limite_wielandt(4) == 10               # (4-1)^2 + 1
+
+
+def test_matriz_nao_primitiva_devolve_none():
+    # Estados absorventes: P^k nunca fica toda positiva.
+    P = np.array([[1.0, 0.0], [0.0, 1.0]])
+    assert menor_k_positivo(P, k_max=20) is None
+
+
+def test_autovalores_tabela1():
+    w = autovalores_ordenados(P_REF)
+    assert np.allclose(np.abs(w), [1, 0.869971, 0.618816, 0.461213], atol=1e-6)
 
 
 def test_sistema_original_e_singular():

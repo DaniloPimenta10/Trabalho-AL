@@ -26,3 +26,11 @@ Este documento registra o histórico de interações e o suporte de ferramentas 
 - **Descrição do Uso:** Desenvolvimento, com o auxílio de inteligência artificial e com o objetivo de dar mais agilidade à produção do trabalho, do código da distribuição estacionária por sistema linear com normalização (`pi_sistema_linear`), por método das potências com laço explícito e critério de parada em norma L1 (`pi_potencias`), do resíduo ‖πP − π‖₁ (`residuo_estacionario`) e da verificação de matriz estocástica (`verificar_estocastica`), com comentários explicativos. Desenvolvimento dos testes que reproduzem o valor de π da Tabela 1 do enunciado com a matriz P_ref, um exemplo 2×2 resolvido à mão e a checagem de que Pᵀ − I tem posto n − 1.
 - **Validação:** Os resultados foram conferidos por testes automatizados (`pytest`): reprodução do π da Tabela 1 do enunciado com a matriz P_ref, concordância entre o sistema linear e o método das potências (a partir de e₁, e₄ e da distribuição uniforme) e um exemplo 2×2 resolvido à mão.
 - **Trechos afetados:** Todo o `src/markov.py` e todo o `tests/test_markov.py` (marcados com `[IA]` ... `[/IA]`).
+
+### 4. Conclusão da Etapa 3 (`src/markov.py`, `src/etapa03.py`, `tests/test_markov.py`)
+- **Ferramenta / Modelo:** Claude (Anthropic), Sonnet 5.5
+- **Data:** 2026-12-01
+- **Descrição do Uso:** Desenvolvimento, com o auxílio de inteligência artificial e com o objetivo de dar mais agilidade à produção do trabalho, das funções de autovetor à esquerda (`pi_autovetor`), menor k com Pᵏ > 0 (`menor_k_positivo`), limite de Wielandt (`limite_wielandt`) e autovalores ordenados (`autovalores_ordenados`) em `src/markov.py`; do script `src/etapa03.py`, que calcula π por três métodos para Serra, Linhares e ES agregado, compara com a frequência empírica e gera `results/tabelas/e3_pi.csv`; e de testes adicionais para a Tabela 1 (autovalores, menor k, concordância do autovetor).
+- **Validação:** Concordância entre os três métodos abaixo de 10⁻¹⁰ (verificada por `assert` no script e por testes), resíduo ‖πP − π‖₁ registrado e valores da Tabela 1 reproduzidos nos testes (`pytest`).
+- **Revisão manual (2026-12-01):** Código e testes validados manualmente.
+- **Trechos afetados:** Funções novas de `src/markov.py`, todo o `src/etapa03.py` e os testes novos de `tests/test_markov.py` (marcados com `[IA]` ... `[/IA]`).

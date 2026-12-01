@@ -1,7 +1,7 @@
 # [IA] Claude (Anthropic, Sonnet 5.5) - 30/11/2026 - Módulo desenvolvido com o auxílio de
 # inteligência artificial, para dar mais agilidade à produção do trabalho: distribuição
 # estacionária por sistema linear (Etapa 3, método i), por método das potências (método ii),
-# resíduo e checagem de matriz estocástica.
+# por autovetor à esquerda (método iii), primitividade, resíduo e checagem de matriz estocástica.
 """Funções de cadeias de Markov usadas nas etapas do trabalho.
 
 Convenção: distribuições são vetores-LINHA e P[i, j] = Pr(X_{t+1} = j | X_t = i).
@@ -75,4 +75,50 @@ def pi_potencias(P: np.ndarray, pi0: np.ndarray, tol: float = 1e-12,
 def residuo_estacionario(P: np.ndarray, pi: np.ndarray) -> float:
     """Resíduo ||π P - π||_1. Para um π correto deve ficar perto de 1e-16."""
     return float(np.linalg.norm(pi @ P - pi, ord=1))
+
+
+def pi_autovetor(P: np.ndarray) -> np.ndarray:
+    """Distribuição estacionária como autovetor à ESQUERDA de λ = 1.
+
+    π P = π  <=>  Pᵀ πᵀ = πᵀ, ou seja, πᵀ é autovetor de Pᵀ associado a λ = 1.
+    numpy.linalg.eig usa o algoritmo QR (sobre a forma de Hessenberg).
+    O autovetor devolvido tem escala e sinal arbitrários, por isso dividimos
+    pela soma das componentes: isso normaliza (Σπ = 1) e corrige o sinal.
+    """
+    P = np.asarray(P, dtype=float)
+    autovalores, autovetores = np.linalg.eig(P.T)
+
+    i = int(np.argmin(np.abs(autovalores - 1.0)))  # autovalor mais próximo de 1
+    v = autovetores[:, i]
+    if np.max(np.abs(v.imag)) > 1e-10:
+        raise ValueError("Autovetor de λ = 1 com parte imaginária relevante.")
+    v = v.real
+
+    return v / v.sum()
+
+
+def menor_k_positivo(P: np.ndarray, k_max: int = 100) -> int | None:
+    """Menor k com P^k > 0 (todas as entradas estritamente positivas).
+
+    Se existe, P é primitiva (Perron-Frobenius). Devolve None se não houver
+    k <= k_max, o que indica que P não é primitiva.
+    """
+    P = np.asarray(P, dtype=float)
+    Pk = P.copy()
+    for k in range(1, k_max + 1):
+        if np.all(Pk > 0):
+            return k
+        Pk = Pk @ P   # P^(k+1)
+    return None
+
+
+def limite_wielandt(n: int) -> int:
+    """Limite de Wielandt: toda matriz primitiva n×n tem P^k > 0 para k = (n-1)^2 + 1."""
+    return (n - 1) ** 2 + 1
+
+
+def autovalores_ordenados(P: np.ndarray) -> np.ndarray:
+    """Autovalores de P ordenados por módulo decrescente (o primeiro é λ1 = 1)."""
+    w = np.linalg.eigvals(np.asarray(P, dtype=float))
+    return w[np.argsort(-np.abs(w))]
 # [/IA]
