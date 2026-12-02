@@ -2,6 +2,10 @@
 
 Este documento registra o histórico de interações e o suporte de ferramentas de Inteligência Artificial utilizadas no desenvolvimento das etapas do trabalho, conforme as diretrizes da disciplina.
 
+## Links das Conversas Compartilhadas
+* **Conversa — Gemini :** `<COLE_AQUI_O_LINK_DA_CONVERSA_1>`
+
+
 ---
 
 ## Etapa 1: Aquisição e Congelamento de Dados
@@ -10,24 +14,42 @@ Este documento registra o histórico de interações e o suporte de ferramentas 
 * **Ferramenta / Modelo:** Gemini (Google)
 * **Data:** 2026-11-18
 * **Descrição do Uso:** Assistência na estruturação do código em Python utilizando `requests` e `pandas` para consultar a API do IBGE (municípios do Espírito Santo), iterar sobre os geocodes para buscar as séries históricas de dengue no InfoDengue (2015–2025), salvar os arquivos brutos em `data/raw/` e calcular os hashes SHA-256 para a geração automática do manifesto (`data/MANIFEST.txt`).
+* **Validação:** Conferência da criação dos 78 arquivos CSV municipais em `data/raw/` e da integridade das colunas e hashes SHA-256 gravados em `data/MANIFEST.txt`.
+* **Revisão manual (2026-11-18):** Código revisado e executado manualmente para congelamento da base de dados.
 * **Trechos afetados:** Estrutura completa do script `src/download.py`.
 
-### 2. Script de Auditoria — Etapa 1 (`src/etapa01.py`)
+### 2. Script de Auditoria e Visualização Exploratória — Etapa 1 (`src/etapa01.py`)
 - **Ferramenta / Modelo:** Gemini (Google)
-- **Data:** 2026-11-20
-- **Descrição do Uso:** Apoio na organização dos caminhos relativos via `pathlib`, leitura iterativa do `data/MANIFEST.txt` e dos CSVs em `data/raw/` com `pandas`, diagnóstico de ambiente no Windows (PEP 668 no `uv` e bloqueio de DLL do `pandas` no Python 3.15 até a adoção do `.venv-312`), discussão da lógica para semanas observadas (`set` em `SE`), duplicatas, semanas esperadas (`data_iniSE` em intervalos de 7 dias), transições válidas em ordem cronológica e estruturação da saída em lista de dicionários para `results/e1_auditoria.csv`.
-- **Trechos afetados:** Função `criar_tabela()`, leitura do manifesto/CSV e lógica de cálculo/consolidação das métricas em `src/etapa01.py`.
+- **Datas:** 2026-11-20, 2026-11-23 e 2026-12-02
+- **Descrição do Uso:** Apoio na organização dos caminhos relativos via `pathlib`, leitura iterativa do `data/MANIFEST.txt` e dos CSVs em `data/raw/` com `pandas`, diagnóstico de ambiente no Windows (PEP 668 no `uv` e bloqueio de DLL do `pandas` no Python 3.15 até a adoção do `.venv-312`), discussão da lógica para semanas observadas (`set` em `SE`), duplicatas, semanas esperadas (`data_iniSE` em intervalos de 7 dias), transições válidas em ordem cronológica e estruturação da saída em lista de dicionários para `results/tabelas/e1_auditoria.csv`. Em 2026-11-23, auxílio na criação da função de verificação de integridade SHA-256 (`calcular_sha256`) e dos gráficos exploratórios em escala de cinza (`grafico_serra` e `grafico_heatmap_nivel3`). Em 2026-12-02, correção dos diretórios de saída das figuras e tabelas para as subpastas oficiais `results/figuras/` e `results/tabelas/`.
+- **Validação:** Conferência dos 78/78 hashes SHA-256 contra o manifesto, inspeção da tabela `e1_auditoria.csv` e verificação visual dos gráficos gerados em `results/figuras/`.
+- **Revisão manual (2026-12-02):** Código revisado, caminhos ajustados e execução validada manualmente.
+- **Trechos afetados:** Funções `grafico_serra()`, `grafico_heatmap_nivel3()`, `calcular_sha256()` e `criar_tabela()` em `src/etapa01.py` (marcados com `[IA]` ... `[/IA]`).
+
+---
+
+## Etapa 2: Estimação da Matriz de Transição e Suavização de Laplace
+
+### 3. Matriz de Contagens, Estimação $\hat{P}$, Laplace e Mapas de Calor (`src/etapa02.py`)
+- **Ferramenta / Modelo:** Gemini (Google)
+- **Datas:** 2026-11-24, 2026-11-25, 2026-11-27 e 2026-12-02
+- **Descrição do Uso:** Esclarecimento conceitual sobre matrizes estocásticas, evolução temporal $\pi^{(t+1)} = \pi^{(t)}P$, distribuição estacionária e suavização de Laplace ($\alpha = 0,5$). Apoio na implementação da função de contagem de transições consecutivas de 7 dias (`calcular_matriz_contagens`), estimação por máxima verossimilhança, erro-padrão e matriz suavizada (`estimar_matriz_transicao`), validação da propriedade estocástica com tolerância $10^{-12}$ (`verificar_estocastica`), cálculo de $\pi$ por sistema linear normalizado e impacto em norma $L_1$ (`distribuicao_estacionaria_sistema` e `impacto_suavizacao_l1`), além da exportação das tabelas CSV arredondadas em 6 casas decimais (`salvar_matriz_csv`), geração dos mapas de calor $4 \times 4$ em escala de cinza (`plotar_heatmap_transicao`) e orquestração principal (`executar_etapa2`) para Serra, Linhares e ES agregado.
+- **Validação:** Conferência automática via `assert` garantindo que a soma de cada matriz de contagens $C$ coincide exatamente com `transicoes_validas` da Etapa 1, além da validação estocástica ($\hat{P} \ge 0$ e $\hat{P}\mathbf{1} = \mathbf{1}$ com tolerância $10^{-12}$).
+- **Revisão manual (2026-12-02):** Código, tabelas CSV e mapas de calor revisados e validados manualmente.
+- **Trechos afetados:** Funções `calcular_matriz_contagens()`, `estimar_matriz_transicao()`, `verificar_estocastica()`, `distribuicao_estacionaria_sistema()`, `impacto_suavizacao_l1()`, `salvar_matriz_csv()`, `plotar_heatmap_transicao()` e `executar_etapa2()` em `src/etapa02.py`.
+
+---
 
 ## Etapa 3: Distribuição Estacionária
 
-### 3. Módulo de cadeias de Markov e testes (`src/markov.py`, `tests/test_markov.py`)
+### 4. Módulo de cadeias de Markov e testes (`src/markov.py`, `tests/test_markov.py`)
 - **Ferramenta / Modelo:** Claude (Anthropic), Sonnet 5.5
 - **Data:** 2026-11-30
 - **Descrição do Uso:** Desenvolvimento, com o auxílio de inteligência artificial e com o objetivo de dar mais agilidade à produção do trabalho, do código da distribuição estacionária por sistema linear com normalização (`pi_sistema_linear`), por método das potências com laço explícito e critério de parada em norma L1 (`pi_potencias`), do resíduo ‖πP − π‖₁ (`residuo_estacionario`) e da verificação de matriz estocástica (`verificar_estocastica`), com comentários explicativos. Desenvolvimento dos testes que reproduzem o valor de π da Tabela 1 do enunciado com a matriz P_ref, um exemplo 2×2 resolvido à mão e a checagem de que Pᵀ − I tem posto n − 1.
 - **Validação:** Os resultados foram conferidos por testes automatizados (`pytest`): reprodução do π da Tabela 1 do enunciado com a matriz P_ref, concordância entre o sistema linear e o método das potências (a partir de e₁, e₄ e da distribuição uniforme) e um exemplo 2×2 resolvido à mão.
 - **Trechos afetados:** Todo o `src/markov.py` e todo o `tests/test_markov.py` (marcados com `[IA]` ... `[/IA]`).
 
-### 4. Conclusão da Etapa 3 (`src/markov.py`, `src/etapa03.py`, `tests/test_markov.py`)
+### 5. Conclusão da Etapa 3 (`src/markov.py`, `src/etapa03.py`, `tests/test_markov.py`)
 - **Ferramenta / Modelo:** Claude (Anthropic), Sonnet 5.5
 - **Data:** 2026-12-01
 - **Descrição do Uso:** Desenvolvimento, com o auxílio de inteligência artificial e com o objetivo de dar mais agilidade à produção do trabalho, das funções de autovetor à esquerda (`pi_autovetor`), menor k com Pᵏ > 0 (`menor_k_positivo`), limite de Wielandt (`limite_wielandt`) e autovalores ordenados (`autovalores_ordenados`) em `src/markov.py`; do script `src/etapa03.py`, que calcula π por três métodos para Serra, Linhares e ES agregado, compara com a frequência empírica e gera `results/tabelas/e3_pi.csv`; e de testes adicionais para a Tabela 1 (autovalores, menor k, concordância do autovetor).
@@ -35,9 +57,11 @@ Este documento registra o histórico de interações e o suporte de ferramentas 
 - **Revisão manual (2026-12-01):** Código e testes validados manualmente.
 - **Trechos afetados:** Funções novas de `src/markov.py`, todo o `src/etapa03.py` e os testes novos de `tests/test_markov.py` (marcados com `[IA]` ... `[/IA]`).
 
+---
+
 ## Etapa 4: Espectro e Convergência
 
-### 5. Funções de espectro e `src/etapa04.py` (`src/markov.py`, `src/etapa04.py`, `tests/test_markov.py`)
+### 6. Funções de espectro e `src/etapa04.py` (`src/markov.py`, `src/etapa04.py`, `tests/test_markov.py`)
 - **Ferramenta / Modelo:** Claude (Anthropic), Sonnet 5.5
 - **Data:** 2026-12-01
 - **Descrição do Uso:** Desenvolvimento, com o auxílio de inteligência artificial e com o objetivo de dar mais agilidade à produção do trabalho, das funções de meia-vida (`meia_vida`), potência de matriz por quadrados sucessivos com laço explícito (`potencia_quadrados_sucessivos`), potência por diagonalização (`potencia_diagonalizacao`), número de condição κ₁(V) (`condicao_1`) e erro de convergência (`erro_convergencia`) em `src/markov.py`; do script `src/etapa04.py`, que calcula o espectro, a meia-vida, P⁵² por dois caminhos, κ₁(V) e os gráficos de convergência para Serra, Linhares e ES; e dos testes correspondentes (Tabela 1, traço, determinante, concordância entre métodos).
