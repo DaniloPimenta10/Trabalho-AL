@@ -34,3 +34,13 @@ Este documento registra o histórico de interações e o suporte de ferramentas 
 - **Validação:** Concordância entre os três métodos abaixo de 10⁻¹⁰ (verificada por `assert` no script e por testes), resíduo ‖πP − π‖₁ registrado e valores da Tabela 1 reproduzidos nos testes (`pytest`).
 - **Revisão manual (2026-12-01):** Código e testes validados manualmente.
 - **Trechos afetados:** Funções novas de `src/markov.py`, todo o `src/etapa03.py` e os testes novos de `tests/test_markov.py` (marcados com `[IA]` ... `[/IA]`).
+
+## Etapa 4: Espectro e Convergência
+
+### 5. Funções de espectro e `src/etapa04.py` (`src/markov.py`, `src/etapa04.py`, `tests/test_markov.py`)
+- **Ferramenta / Modelo:** Claude (Anthropic), Sonnet 5.5
+- **Data:** 2026-12-01
+- **Descrição do Uso:** Desenvolvimento, com o auxílio de inteligência artificial e com o objetivo de dar mais agilidade à produção do trabalho, das funções de meia-vida (`meia_vida`), potência de matriz por quadrados sucessivos com laço explícito (`potencia_quadrados_sucessivos`), potência por diagonalização (`potencia_diagonalizacao`), número de condição κ₁(V) (`condicao_1`) e erro de convergência (`erro_convergencia`) em `src/markov.py`; do script `src/etapa04.py`, que calcula o espectro, a meia-vida, P⁵² por dois caminhos, κ₁(V) e os gráficos de convergência para Serra, Linhares e ES; e dos testes correspondentes (Tabela 1, traço, determinante, concordância entre métodos).
+- **Validação:** Traço e determinante conferidos com os autovalores (verificados por `assert` no script e por testes), P⁵² obtida por dois caminhos independentes (quadrados sucessivos e diagonalização) e valores da Tabela 1 reproduzidos nos testes (`pytest`).
+- **Revisão manual (2026-12-01):** Código e testes validados manualmente.
+- **Trechos afetados:** Funções novas de `src/markov.py`, todo o `src/etapa04.py` e os testes novos de `tests/test_markov.py` (marcados com `[IA]` ... `[/IA]`).

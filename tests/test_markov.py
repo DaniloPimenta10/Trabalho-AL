@@ -12,10 +12,15 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "src"))
 
 from markov import (  # noqa: E402
     autovalores_ordenados,
+    condicao_1,
+    erro_convergencia,
     limite_wielandt,
+    meia_vida,
     menor_k_positivo,
     pi_autovetor,
     pi_potencias,
+    potencia_diagonalizacao,
+    potencia_quadrados_sucessivos,
     pi_sistema_linear,
     residuo_estacionario,
     verificar_estocastica,
@@ -92,6 +97,54 @@ def test_matriz_nao_primitiva_devolve_none():
 def test_autovalores_tabela1():
     w = autovalores_ordenados(P_REF)
     assert np.allclose(np.abs(w), [1, 0.869971, 0.618816, 0.461213], atol=1e-6)
+
+
+def test_meia_vida_tabela1():
+    abs_l2 = abs(autovalores_ordenados(P_REF)[1])
+    assert meia_vida(abs_l2) == pytest.approx(4.976086, abs=1e-6)
+
+
+def test_p4_e_distancia_a_pi_tabela1():
+    # e1 P^4 e ||e1 P^20 - π||_1 da Tabela 1
+    assert np.allclose(potencia_quadrados_sucessivos(P_REF, 4)[0],
+                       [0.728667, 0.172331, 0.077617, 0.021385], atol=1e-6)
+    e1P20 = potencia_quadrados_sucessivos(P_REF, 20)[0]
+    assert np.linalg.norm(e1P20 - PI_REF, 1) == pytest.approx(0.045556, abs=1e-6)
+
+
+def test_quadrados_sucessivos_concorda_com_diagonalizacao_e_numpy():
+    # Três caminhos para P^52: quadrados sucessivos, V Λ^52 V^-1 e numpy.linalg.matrix_power.
+    P52_quad = potencia_quadrados_sucessivos(P_REF, 52)
+    P52_diag, _, _ = potencia_diagonalizacao(P_REF, 52)
+    assert np.allclose(P52_quad, P52_diag, atol=1e-10)
+    assert np.allclose(P52_quad, np.linalg.matrix_power(P_REF, 52), atol=1e-12)
+
+
+def test_potencia_zero_e_um():
+    assert np.allclose(potencia_quadrados_sucessivos(P_REF, 0), np.eye(4))
+    assert np.allclose(potencia_quadrados_sucessivos(P_REF, 1), P_REF)
+
+
+def test_potencia_e_estocastica():
+    verificar_estocastica(potencia_quadrados_sucessivos(P_REF, 52), tol=1e-10)
+
+
+def test_traco_e_determinante_tabela1():
+    w = autovalores_ordenados(P_REF)
+    assert abs(w.sum() - np.trace(P_REF)) < 1e-10
+    assert abs(np.prod(w) - np.linalg.det(P_REF)) < 1e-10
+
+
+def test_condicao_de_V_finita_e_maior_que_um():
+    _, _, V = potencia_diagonalizacao(P_REF, 2)
+    kappa = condicao_1(V)
+    assert np.isfinite(kappa) and kappa >= 1.0
+
+
+def test_erro_de_convergencia_decai():
+    erros = erro_convergencia(P_REF, PI_REF, 40)
+    assert erros.shape == (41, 4)
+    assert np.all(erros[40] < erros[0])
 
 
 def test_sistema_original_e_singular():

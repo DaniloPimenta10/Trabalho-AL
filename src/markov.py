@@ -122,3 +122,64 @@ def autovalores_ordenados(P: np.ndarray) -> np.ndarray:
     w = np.linalg.eigvals(np.asarray(P, dtype=float))
     return w[np.argsort(-np.abs(w))]
 # [/IA]
+
+
+# [IA] Claude (Anthropic, Sonnet 5.5) - 01/12/2026 - Funções da Etapa 4 (meia-vida, potências por
+# quadrados sucessivos, potências por diagonalização e condicionamento) desenvolvidas com o
+# auxílio de inteligência artificial, para dar mais agilidade à produção do trabalho.
+def meia_vida(abs_lambda2: float) -> float:
+    """Meia-vida n_1/2 = ln(1/2) / ln|λ2|, em semanas.
+
+    O erro de ||π(0)P^n - π|| cai como |λ2|^n; a meia-vida é o n em que ele cai pela metade.
+    """
+    return float(np.log(0.5) / np.log(abs_lambda2))
+
+
+def potencia_quadrados_sucessivos(P: np.ndarray, n: int) -> np.ndarray:
+    """P^n por quadrados sucessivos (exponenciação binária), com laço explícito.
+
+    Escrevemos n em binário. Exemplo: 52 = 32 + 16 + 4, logo P^52 = P^32 · P^16 · P^4.
+    Elevamos a base ao quadrado a cada passo (P, P^2, P^4, P^8, ...) e multiplicamos
+    no resultado quando o bit correspondente de n vale 1. Usa ~log2(n) quadrados,
+    em vez de n-1 multiplicações.
+    """
+    base = np.asarray(P, dtype=float).copy()
+    resultado = np.eye(base.shape[0])
+    while n > 0:
+        if n % 2 == 1:          # bit atual de n é 1: incorpora a base ao resultado
+            resultado = resultado @ base
+        base = base @ base      # P^(2^j) -> P^(2^(j+1))
+        n //= 2
+    return resultado
+
+
+def potencia_diagonalizacao(P: np.ndarray, n: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """P^n por diagonalização: P = V Λ V^-1  =>  P^n = V Λ^n V^-1.
+
+    Só os autovalores são elevados a n. Retorna (P^n, autovalores, V).
+    Se P não for diagonalizável ou V for mal condicionada, o resultado perde precisão.
+    """
+    P = np.asarray(P, dtype=float)
+    w, V = np.linalg.eig(P)
+    Pn = V @ np.diag(w ** n) @ np.linalg.inv(V)
+    if np.max(np.abs(Pn.imag)) > 1e-10:
+        raise ValueError("P^n com parte imaginária relevante.")
+    return Pn.real, w, V
+
+
+def condicao_1(V: np.ndarray) -> float:
+    """Número de condição κ1(V) = ||V||_1 · ||V^-1||_1 (norma 1 de matriz = maior soma de coluna)."""
+    return float(np.linalg.norm(V, 1) * np.linalg.norm(np.linalg.inv(V), 1))
+
+
+def erro_convergencia(P: np.ndarray, pi: np.ndarray, n_max: int) -> np.ndarray:
+    """Matriz (n_max+1) × n: linha n, coluna i = ||e_i P^n - π||_1, para n = 0..n_max."""
+    P = np.asarray(P, dtype=float)
+    d = P.shape[0]
+    erros = np.zeros((n_max + 1, d))
+    Pn = np.eye(d)                       # P^0
+    for n in range(n_max + 1):
+        erros[n, :] = np.abs(Pn - pi).sum(axis=1)   # linha i de P^n é e_i P^n
+        Pn = Pn @ P
+    return erros
+# [/IA]
