@@ -183,3 +183,70 @@ def erro_convergencia(P: np.ndarray, pi: np.ndarray, n_max: int) -> np.ndarray:
         Pn = Pn @ P
     return erros
 # [/IA]
+
+# [IA] Gemini - 02/12/2026 - Funções matemáticas da Etapa 5 (permanência média, matriz de
+# primeira passagem via sistemas 3x3 e via matriz fundamental Z, e fórmula de Kac).
+def permanencia_media_teorica(P: np.ndarray) -> np.ndarray:
+    """Tempo médio esperado de permanência em cada estado: E[D_i] = 1 / (1 - p_ii)."""
+    P = np.asarray(P, dtype=float)
+    return 1.0 / (1.0 - np.diag(P))
+
+
+def matriz_primeira_passagem_sistemas(P: np.ndarray) -> np.ndarray:
+    """Calcula a matriz M = (m_ij) resolvendo quatro sistemas lineares 3x3.
+
+    Para cada destino j fixo:
+      - O vetor m_{(-j), j} (com i != j) resolve (I_3 - P_{(-j)}) m = 1_3.
+      - O tempo médio de retorno m_jj é obtido por m_jj = 1 + sum_{k != j} p_jk * m_kj.
+    """
+    P = np.asarray(P, dtype=float)
+    n = P.shape[0]
+    M = np.zeros((n, n), dtype=float)
+
+    for j in range(n):
+        idx_outros = [i for i in range(n) if i != j]
+        P_sub = P[np.ix_(idx_outros, idx_outros)]
+        A = np.eye(n - 1) - P_sub
+        b = np.ones(n - 1)
+        m_outros = np.linalg.solve(A, b)
+
+        for pos, i in enumerate(idx_outros):
+            M[i, j] = m_outros[pos]
+
+        # Tempo médio de retorno m_jj pelo passo inicial a partir de j
+        M[j, j] = 1.0 + float(np.dot(P[j, idx_outros], m_outros))
+
+    return M
+
+
+def matriz_fundamental(P: np.ndarray, pi: np.ndarray | None = None) -> np.ndarray:
+    """Matriz fundamental de Kemeny & Snell: Z = (I - P + 1·π)^(-1)."""
+    P = np.asarray(P, dtype=float)
+    n = P.shape[0]
+    if pi is None:
+        pi = pi_sistema_linear(P)
+    pi = np.asarray(pi, dtype=float).reshape(1, n)
+    um_pi = np.ones((n, 1)) @ pi
+    return np.linalg.inv(np.eye(n) - P + um_pi)
+
+
+def matriz_primeira_passagem_fundamental(P: np.ndarray, pi: np.ndarray | None = None) -> np.ndarray:
+    """Calcula M = (m_ij) via matriz fundamental Z:
+    m_ij = (z_jj - z_ij) / π_j para i != j, e m_jj = 1 / π_j.
+    """
+    P = np.asarray(P, dtype=float)
+    n = P.shape[0]
+    if pi is None:
+        pi = pi_sistema_linear(P)
+    Z = matriz_fundamental(P, pi)
+    M = np.zeros((n, n), dtype=float)
+
+    for j in range(n):
+        for i in range(n):
+            if i == j:
+                M[j, j] = 1.0 / pi[j]
+            else:
+                M[i, j] = (Z[j, j] - Z[i, j]) / pi[j]
+
+    return M
+# [/IA]
