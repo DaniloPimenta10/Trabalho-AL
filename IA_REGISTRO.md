@@ -68,3 +68,14 @@ Este documento registra o histórico de interações e o suporte de ferramentas 
 - **Validação:** Traço e determinante conferidos com os autovalores (verificados por `assert` no script e por testes), P⁵² obtida por dois caminhos independentes (quadrados sucessivos e diagonalização) e valores da Tabela 1 reproduzidos nos testes (`pytest`).
 - **Revisão manual (2026-12-01):** Código e testes validados manualmente.
 - **Trechos afetados:** Funções novas de `src/markov.py`, todo o `src/etapa04.py` e os testes novos de `tests/test_markov.py` (marcados com `[IA]` ... `[/IA]`).
+
+---
+
+## Etapa 5: Permanência e Primeira Passagem
+
+### 7. Testes da Etapa 5 (`tests/test_markov.py`)
+- **Ferramenta / Modelo:** Claude (Anthropic), Opus 5.5
+- **Data:** 2026-12-03
+- **Descrição do Uso:** Desenvolvimento, com o auxílio de inteligência artificial e com o objetivo de dar mais agilidade à produção do trabalho, dos testes da Etapa 5: m₁₄ e m₄₁ da Tabela 1, fórmula de Kac (mⱼⱼ = 1/πⱼ), concordância entre a matriz M obtida por sistemas 3×3 e pela matriz fundamental Z, equação de primeiro passo, permanência média teórica e extração de corridas não censuradas e de tempos de primeira passagem em séries pequenas construídas à mão (inclusive com lacuna).
+- **Validação:** Testes executados com `pytest` (29 testes aprovados).
+- **Trechos afetados:** Bloco final de `tests/test_markov.py` (marcado com `[IA]` ... `[/IA]`).

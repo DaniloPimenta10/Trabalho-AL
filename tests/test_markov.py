@@ -151,3 +151,82 @@ def test_sistema_original_e_singular():
     # (Pᵀ - I) tem posto n-1: é por isso que precisamos trocar uma equação.
     assert np.linalg.matrix_rank(P_REF.T - np.eye(4)) == 3
 # [/IA]
+
+
+# [IA] Claude (Anthropic, Opus 5.5) - 03/12/2026 - Testes da Etapa 5 desenvolvidos com o auxílio de
+# inteligência artificial, para dar mais agilidade à produção do trabalho: m14, m41 e Kac da
+# Tabela 1, concordância entre os dois métodos de M e extração de corridas/passagens em séries
+# pequenas construídas à mão.
+import pandas as pd  # noqa: E402
+
+from etapa05 import extrair_corridas_nao_censuradas, extrair_tempos_primeira_passagem  # noqa: E402
+from markov import (  # noqa: E402
+    matriz_primeira_passagem_fundamental,
+    matriz_primeira_passagem_sistemas,
+    permanencia_media_teorica,
+)
+
+
+def test_m14_m41_tabela1():
+    M = matriz_primeira_passagem_sistemas(P_REF)
+    assert M[0, 3] == pytest.approx(46.873065, abs=1e-6)   # m14
+    assert M[3, 0] == pytest.approx(17.035647, abs=1e-6)   # m41
+
+
+def test_formula_de_kac_tabela1():
+    # m_jj = 1 / π_j (tempo médio de retorno)
+    M = matriz_primeira_passagem_sistemas(P_REF)
+    assert np.allclose(np.diag(M), [2.004128, 4.855455, 5.743011, 8.267802], atol=1e-6)
+    assert np.allclose(np.diag(M), 1.0 / pi_sistema_linear(P_REF), atol=1e-10)
+
+
+def test_M_sistemas_concorda_com_matriz_fundamental():
+    # Dois caminhos independentes para M: sistemas 3x3 e Z = (I - P + 1π)^-1.
+    M_sis = matriz_primeira_passagem_sistemas(P_REF)
+    M_fun = matriz_primeira_passagem_fundamental(P_REF)
+    assert np.allclose(M_sis, M_fun, atol=1e-10)
+
+
+def test_M_satisfaz_equacao_de_primeiro_passo():
+    # m_ij = 1 + Σ_{k≠j} p_ik m_kj, para todo i, j (equação (2) do enunciado).
+    M = matriz_primeira_passagem_sistemas(P_REF)
+    for i in range(4):
+        for j in range(4):
+            soma = sum(P_REF[i, k] * M[k, j] for k in range(4) if k != j)
+            assert M[i, j] == pytest.approx(1.0 + soma, abs=1e-10)
+
+
+def test_permanencia_media_teorica():
+    # 1 / (1 - p_ii): p11 = 0,90 -> 10 semanas; p44 = 0,75 -> 4 semanas.
+    assert np.allclose(permanencia_media_teorica(P_REF),
+                       [10.0, 1 / 0.35, 1 / 0.35, 4.0], atol=1e-12)
+
+
+def _serie(niveis, datas):
+    """Monta uma série semanal pequena no formato usado em etapa05."""
+    return pd.DataFrame({"data_dt": pd.to_datetime(datas), "nivel": niveis})
+
+
+def test_corridas_nao_censuradas_com_lacuna():
+    # Bloco 1 (semanas consecutivas): 1 1 | 2 2 2 | 1   -> só a corrida interna de nível 2 (3 semanas)
+    # Lacuna de 2 semanas
+    # Bloco 2: 3 3 | 4 4 | 1                            -> só a corrida interna de nível 4 (2 semanas)
+    datas = (pd.date_range("2020-01-05", periods=6, freq="7D").tolist()
+             + pd.date_range("2020-03-01", periods=5, freq="7D").tolist())
+    niveis = [1, 1, 2, 2, 2, 1, 3, 3, 4, 4, 1]
+    corridas = extrair_corridas_nao_censuradas(_serie(niveis, datas))
+    assert corridas == {1: [], 2: [3], 3: [], 4: [2]}
+
+
+def test_primeira_passagem_empirica_a_mao():
+    # 1 2 1 3 4: saindo da semana 0 chega ao 4 em 4 passos; saindo da semana 2, em 2 passos.
+    datas = pd.date_range("2020-01-05", periods=5, freq="7D")
+    tempos = extrair_tempos_primeira_passagem(_serie([1, 2, 1, 3, 4], datas), origem=1, destino=4)
+    assert tempos == [4, 2]
+
+
+def test_primeira_passagem_nao_atravessa_lacuna():
+    # 1 2 | lacuna | 4: a trajetória é censurada e descartada.
+    datas = pd.to_datetime(["2020-01-05", "2020-01-12", "2020-02-02"])
+    assert extrair_tempos_primeira_passagem(_serie([1, 2, 4], datas), origem=1, destino=4) == []
+# [/IA]
