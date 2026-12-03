@@ -250,3 +250,58 @@ def matriz_primeira_passagem_fundamental(P: np.ndarray, pi: np.ndarray | None = 
 
     return M
 # [/IA]
+
+
+# [IA] Claude (Anthropic, Opus 5.5) - 03/12/2026 - Funções da Etapa 6, partes (a) e (b) (cadeia
+# absorvente: decomposição em Q e R, matriz fundamental N, tempo e variância até a absorção e
+# probabilidades de absorção B), desenvolvidas com o auxílio de inteligência artificial, para dar
+# mais agilidade à produção do trabalho.
+def decompor_absorvente(P: np.ndarray, transientes: list[int],
+                        absorventes: list[int]) -> tuple[np.ndarray, np.ndarray]:
+    """Separa P nos blocos Q (transiente -> transiente) e R (transiente -> absorvente).
+
+    Os índices começam em 0 (nível 1 = índice 0). Tornar um estado absorvente equivale a
+    trocar sua linha por e_j (p_jj = 1); como só usamos as linhas dos transientes, basta
+    recortar os blocos:
+        P (reordenada) = | Q  R |
+                         | 0  I |
+    """
+    P = np.asarray(P, dtype=float)
+    Q = P[np.ix_(transientes, transientes)]
+    R = P[np.ix_(transientes, absorventes)]
+    return Q, R
+
+
+def matriz_fundamental_absorvente(Q: np.ndarray) -> np.ndarray:
+    """N = (I - Q)^-1. N[i, j] = número esperado de visitas ao transiente j saindo de i
+    antes da absorção. É invertível quando a absorção é certa (Q^k -> 0)."""
+    Q = np.asarray(Q, dtype=float)
+    return np.linalg.inv(np.eye(Q.shape[0]) - Q)
+
+
+def tempo_absorcao(N: np.ndarray) -> np.ndarray:
+    """t = N·1: tempo médio (em semanas) até a absorção, a partir de cada transiente."""
+    return N @ np.ones(N.shape[0])
+
+
+def tempo_absorcao_sistema(Q: np.ndarray) -> np.ndarray:
+    """Caminho independente para t: resolve (I - Q) t = 1 por LU, sem inverter a matriz."""
+    Q = np.asarray(Q, dtype=float)
+    return np.linalg.solve(np.eye(Q.shape[0]) - Q, np.ones(Q.shape[0]))
+
+
+def variancia_absorcao(N: np.ndarray, t: np.ndarray) -> np.ndarray:
+    """Variância do tempo até a absorção: (2N - I)t - t∘t (t∘t = quadrado componente a componente)."""
+    return (2.0 * N - np.eye(N.shape[0])) @ t - t * t
+
+
+def prob_absorcao(N: np.ndarray, R: np.ndarray) -> np.ndarray:
+    """B = N·R. B[i, k] = probabilidade de ser absorvido no absorvente k saindo do transiente i."""
+    return N @ R
+
+
+def prob_absorcao_sistema(Q: np.ndarray, R: np.ndarray) -> np.ndarray:
+    """Caminho independente para B: resolve (I - Q) B = R por LU (uma coluna de R por vez)."""
+    Q = np.asarray(Q, dtype=float)
+    return np.linalg.solve(np.eye(Q.shape[0]) - Q, np.asarray(R, dtype=float))
+# [/IA]

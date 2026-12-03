@@ -230,3 +230,79 @@ def test_primeira_passagem_nao_atravessa_lacuna():
     datas = pd.to_datetime(["2020-01-05", "2020-01-12", "2020-02-02"])
     assert extrair_tempos_primeira_passagem(_serie([1, 2, 4], datas), origem=1, destino=4) == []
 # [/IA]
+
+
+# [IA] Claude (Anthropic, Opus 5.5) - 03/12/2026 - Testes da Etapa 6, partes (a) e (b), desenvolvidos
+# com o auxílio de inteligência artificial, para dar mais agilidade à produção do trabalho: t,
+# variância e B da Tabela 1, B·1 = 1 e concordância entre inversa e sistema linear.
+from markov import (  # noqa: E402
+    decompor_absorvente,
+    matriz_fundamental_absorvente,
+    prob_absorcao,
+    prob_absorcao_sistema,
+    tempo_absorcao,
+    tempo_absorcao_sistema,
+    variancia_absorcao,
+)
+
+
+def _absorvente_vermelho():
+    Q, R = decompor_absorvente(P_REF, [0, 1, 2], [3])
+    return Q, R, matriz_fundamental_absorvente(Q)
+
+
+def _absorvente_verde_vermelho():
+    Q, R = decompor_absorvente(P_REF, [1, 2], [0, 3])
+    return Q, R, matriz_fundamental_absorvente(Q)
+
+
+def test_decomposicao_Q_R():
+    Q, R = decompor_absorvente(P_REF, [1, 2], [0, 3])
+    assert np.allclose(Q, [[0.65, 0.13], [0.15, 0.65]])
+    assert np.allclose(R, [[0.20, 0.02], [0.05, 0.15]])
+
+
+def test_tempo_ate_vermelho_tabela1():
+    _, _, N = _absorvente_vermelho()
+    assert np.allclose(tempo_absorcao(N), [46.873065, 39.473684, 26.470588], atol=1e-6)
+
+
+def test_variancia_tempo_ate_vermelho_tabela1():
+    _, _, N = _absorvente_vermelho()
+    t = tempo_absorcao(N)
+    assert np.allclose(variancia_absorcao(N, t), [1788.363542, 1732.320352, 1427.271899], atol=1e-6)
+
+
+def test_tempo_inversa_concorda_com_sistema():
+    Q, _, N = _absorvente_vermelho()
+    assert np.allclose(tempo_absorcao(N), tempo_absorcao_sistema(Q), atol=1e-10)
+
+
+def test_tempo_ate_vermelho_igual_m_i4():
+    # Saindo do nível i, o tempo até a absorção no 4 é o tempo de primeira passagem m_i4.
+    _, _, N = _absorvente_vermelho()
+    M = matriz_primeira_passagem_sistemas(P_REF)
+    assert np.allclose(tempo_absorcao(N), M[:3, 3], atol=1e-10)
+
+
+def test_B_tabela1():
+    _, R, N = _absorvente_verde_vermelho()
+    B = prob_absorcao(N, R)
+    assert np.allclose(B[0], [0.742718, 0.257282], atol=1e-6)   # saindo do nível 2
+    assert np.allclose(B[1], [0.461165, 0.538835], atol=1e-6)   # saindo do nível 3
+
+
+def test_B_linhas_somam_um():
+    _, R, N = _absorvente_verde_vermelho()
+    assert np.allclose(prob_absorcao(N, R).sum(axis=1), 1.0, atol=1e-12)   # B·1 = 1
+
+
+def test_B_inversa_concorda_com_sistema():
+    Q, R, N = _absorvente_verde_vermelho()
+    assert np.allclose(prob_absorcao(N, R), prob_absorcao_sistema(Q, R), atol=1e-10)
+
+
+def test_N_conta_visitas_exemplo_a_mao():
+    # Um único transiente que fica parado com prob. 0,5: N = 1/(1-0,5) = 2 visitas esperadas.
+    assert np.allclose(matriz_fundamental_absorvente(np.array([[0.5]])), [[2.0]])
+# [/IA]
