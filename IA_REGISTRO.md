@@ -89,4 +89,13 @@ Este documento registra o histórico de interações e o suporte de ferramentas 
 - **Data:** 2026-12-03
 - **Descrição do Uso:** Desenvolvimento, com o auxílio de inteligência artificial e com o objetivo de dar mais agilidade à produção do trabalho, das funções de cadeia absorvente em `src/markov.py` (`decompor_absorvente`, `matriz_fundamental_absorvente`, `tempo_absorcao`, `tempo_absorcao_sistema`, `variancia_absorcao`, `prob_absorcao` e `prob_absorcao_sistema`); do script `src/etapa06.py`, que calcula o tempo médio e o desvio-padrão até o primeiro vermelho (nível 4 absorvente) e a matriz B = NR (transientes {2, 3}, absorventes {1, 4}) para Serra, Linhares e ES; e dos testes correspondentes (Tabela 1, B·1 = 1, concordância entre inversa e sistema linear).
 - **Validação:** B·1 = 1 e concordância entre inversa e sistema linear verificadas por `assert` no script; t conferido com m_i4 da Etapa 5; valores de t, variâncias e B da Tabela 1 reproduzidos nos testes (`pytest`, 38 testes aprovados).
+- **Revisão manual (2026-12-03):** Código e testes validados manualmente.
 - **Trechos afetados:** Funções novas de `src/markov.py`, todo o `src/etapa06.py` e os testes novos de `tests/test_markov.py` (marcados com `[IA]` ... `[/IA]`).
+
+### 9. Partes (c) e (d) da Etapa 6 (`src/markov.py`, `src/etapa06.py`, `tests/test_markov.py`)
+- **Ferramenta / Modelo:** Claude (Anthropic), Opus 5.5
+- **Data:** 2026-12-03
+- **Descrição do Uso:** Desenvolvimento, com o auxílio de inteligência artificial e com o objetivo de dar mais agilidade à produção do trabalho, das funções de intervalo de confiança binomial de Wilson (`intervalo_wilson`), erro da soma parcial da série de Neumann com laço explícito (`erros_serie_neumann`) e menor m com ‖Qᵐ‖∞ < 1 (`menor_m_norma_inf_menor_que_1`) em `src/markov.py`; das partes (c) e (d) de `src/etapa06.py` (extração de episódios que começam na entrada 1 → 2 e terminam na primeira visita a 1 ou 4, comparação com B e intervalo de 95%; convergência de Σ Qᵏ para N e gráfico em escala log); e dos testes correspondentes (episódios em séries construídas à mão, inclusive com lacuna, intervalo de Wilson e série de Neumann).
+- **Validação:** Testes executados com `pytest` (45 testes aprovados); B ficou dentro do intervalo de 95% nos três cenários; erro da série de Neumann abaixo de 10⁻¹⁰ para K = 2000.
+- **Revisão manual (2026-12-03):** Código e testes validados manualmente.
+- **Trechos afetados:** Funções novas de `src/markov.py`, bloco das partes (c) e (d) de `src/etapa06.py` e os testes novos de `tests/test_markov.py` (marcados com `[IA]` ... `[/IA]`).

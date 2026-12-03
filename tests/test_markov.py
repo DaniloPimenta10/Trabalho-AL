@@ -306,3 +306,66 @@ def test_N_conta_visitas_exemplo_a_mao():
     # Um único transiente que fica parado com prob. 0,5: N = 1/(1-0,5) = 2 visitas esperadas.
     assert np.allclose(matriz_fundamental_absorvente(np.array([[0.5]])), [[2.0]])
 # [/IA]
+
+
+# [IA] Claude (Anthropic, Opus 5.5) - 03/12/2026 - Testes da Etapa 6, partes (c) e (d), desenvolvidos
+# com o auxílio de inteligência artificial, para dar mais agilidade à produção do trabalho:
+# episódios em séries construídas à mão, intervalo de Wilson e convergência da série de Neumann.
+from etapa06 import extrair_episodios  # noqa: E402
+from markov import (  # noqa: E402
+    erros_serie_neumann,
+    intervalo_wilson,
+    menor_m_norma_inf_menor_que_1,
+)
+
+
+def test_episodios_a_mao():
+    # 1 2 3 4 | 1 2 1 | 1 2 2 -> fim da série
+    # episódio 1: 1->2, 3, 4  => termina no 4
+    # episódio 2: 1->2, 1     => termina no 1
+    # episódio 3: 1->2, 2, fim => censurado
+    niveis = [1, 2, 3, 4, 1, 2, 1, 1, 2, 2]
+    datas = pd.date_range("2020-01-05", periods=len(niveis), freq="7D")
+    assert extrair_episodios(_serie(niveis, datas)) == {
+        "terminou_4": 1, "terminou_1": 1, "censurado": 1}
+
+
+def test_episodio_nao_atravessa_lacuna():
+    # 1 2 | lacuna | 4: a lacuna censura o episódio; o 4 depois dela não conta.
+    datas = pd.to_datetime(["2020-01-05", "2020-01-12", "2020-02-09"])
+    assert extrair_episodios(_serie([1, 2, 4], datas)) == {
+        "terminou_4": 0, "terminou_1": 0, "censurado": 1}
+
+
+def test_entrada_em_2_vindo_de_3_nao_inicia_episodio():
+    datas = pd.date_range("2020-01-05", periods=3, freq="7D")
+    assert extrair_episodios(_serie([3, 2, 4], datas)) == {
+        "terminou_4": 0, "terminou_1": 0, "censurado": 0}
+
+
+def test_intervalo_wilson():
+    inf, sup = intervalo_wilson(50, 100)
+    assert inf == pytest.approx(0.403832, abs=1e-6)   # valor conhecido para 50/100
+    assert sup == pytest.approx(0.596168, abs=1e-6)
+    inf0, sup0 = intervalo_wilson(0, 10)              # continua dentro de [0, 1]
+    assert inf0 == pytest.approx(0.0, abs=1e-12) and 0 < sup0 < 1
+
+
+def test_neumann_converge_para_N_tabela1():
+    Q, _, N = _absorvente_vermelho()
+    erros = erros_serie_neumann(Q, [10, 100, 1000, 5000])
+    assert erros[10] > erros[100] > erros[1000]       # erro decresce com K
+    assert erros[5000] < 1e-10                        # soma parcial -> (I - Q)^-1
+
+
+def test_neumann_exemplo_a_mao():
+    # Q = [[0,5]]: S_2 = 1 + 0,5 + 0,25 = 1,75 e N = 2, erro = 0,25.
+    assert erros_serie_neumann(np.array([[0.5]]), [2])[2] == pytest.approx(0.25)
+
+
+def test_hipotese_proposicao_4():
+    Q, _, _ = _absorvente_vermelho()
+    m = menor_m_norma_inf_menor_que_1(Q)
+    assert m is not None
+    assert np.linalg.norm(np.linalg.matrix_power(Q, m), np.inf) < 1
+# [/IA]

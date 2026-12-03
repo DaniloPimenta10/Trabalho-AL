@@ -1,0 +1,4 @@
+cenario,B_2_para_4_modelo,n_episodios,n_terminou_4,n_terminou_1,n_censurados,proporcao_obs_4,ic95_inf,ic95_sup,B_dentro_do_ic
+Serra (3205002),0.360656,12,4,8,1,0.333333,0.13812,0.609378,True
+Linhares (3203205),0.631206,10,5,5,1,0.5,0.236593,0.763407,True
+Espírito Santo (Agregado),0.292718,783,208,575,12,0.265645,0.235907,0.297671,True

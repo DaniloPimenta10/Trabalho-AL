@@ -305,3 +305,59 @@ def prob_absorcao_sistema(Q: np.ndarray, R: np.ndarray) -> np.ndarray:
     Q = np.asarray(Q, dtype=float)
     return np.linalg.solve(np.eye(Q.shape[0]) - Q, np.asarray(R, dtype=float))
 # [/IA]
+
+
+# [IA] Claude (Anthropic, Opus 5.5) - 03/12/2026 - Funções da Etapa 6, partes (c) e (d) (intervalo de
+# confiança binomial de Wilson e série de Neumann), desenvolvidas com o auxílio de inteligência
+# artificial, para dar mais agilidade à produção do trabalho.
+def intervalo_wilson(sucessos: int, n: int, z: float = 1.959964) -> tuple[float, float]:
+    """Intervalo de confiança de 95% de Wilson para uma proporção binomial.
+
+    Com p̂ = sucessos/n:
+        centro = (p̂ + z²/2n) / (1 + z²/n)
+        meia_largura = z·sqrt(p̂(1-p̂)/n + z²/4n²) / (1 + z²/n)
+    Preferimos Wilson ao intervalo de Wald (p̂ ± z·sqrt(p̂(1-p̂)/n)) porque ele continua
+    dentro de [0, 1] e se comporta bem com n pequeno ou p̂ perto de 0 ou 1.
+    """
+    if n == 0:
+        return float("nan"), float("nan")
+    p = sucessos / n
+    den = 1.0 + z * z / n
+    centro = (p + z * z / (2 * n)) / den
+    meia = z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / den
+    return float(centro - meia), float(centro + meia)
+
+
+def erros_serie_neumann(Q: np.ndarray, K_lista: list[int]) -> dict[int, float]:
+    """Erro ||S_K - N||_1 da soma parcial S_K = I + Q + ... + Q^K, para cada K em K_lista.
+
+    A soma é acumulada num laço explícito (Q^k = Q^(k-1)·Q). Pela Proposição 4, se
+    ||Q^m||_inf < 1 para algum m, a série converge para N = (I - Q)^-1.
+    """
+    Q = np.asarray(Q, dtype=float)
+    n = Q.shape[0]
+    N = np.linalg.inv(np.eye(n) - Q)
+    alvo = set(K_lista)
+    erros: dict[int, float] = {}
+
+    Qk = np.eye(n)        # Q^0
+    S = np.eye(n)         # S_0 = I
+    for k in range(0, max(K_lista) + 1):
+        if k > 0:
+            Qk = Qk @ Q   # Q^k
+            S = S + Qk    # S_k = S_(k-1) + Q^k
+        if k in alvo:
+            erros[k] = float(np.linalg.norm(S - N, 1))
+    return erros
+
+
+def menor_m_norma_inf_menor_que_1(Q: np.ndarray, m_max: int = 1000) -> int | None:
+    """Menor m com ||Q^m||_inf < 1 (maior soma de linha), hipótese da Proposição 4."""
+    Q = np.asarray(Q, dtype=float)
+    Qm = Q.copy()
+    for m in range(1, m_max + 1):
+        if np.linalg.norm(Qm, np.inf) < 1.0:
+            return m
+        Qm = Qm @ Q
+    return None
+# [/IA]
