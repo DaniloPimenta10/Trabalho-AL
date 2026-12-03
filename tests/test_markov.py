@@ -369,3 +369,60 @@ def test_hipotese_proposicao_4():
     assert m is not None
     assert np.linalg.norm(np.linalg.matrix_power(Q, m), np.inf) < 1
 # [/IA]
+
+
+# [IA] Claude (Anthropic, Opus 5.5) - 03/12/2026 - Testes da Etapa 7, parte 1, desenvolvidos com o
+# auxílio de inteligência artificial, para dar mais agilidade à produção do trabalho: contagem de
+# transições em série pequena com lacuna construída à mão, filtro de treino, previsão e pontuações.
+from markov import (  # noqa: E402
+    contar_transicoes,
+    pontuacao_brier,
+    pontuacao_log,
+    prever_markov,
+)
+
+
+def test_contagem_transicoes_com_lacuna_a_mao():
+    # Semanas: 1 1 2 | lacuna | 2 4 4
+    # Transições válidas: 1->1, 1->2 (antes da lacuna) e 2->4, 4->4 (depois). A transição 2->2
+    # que "atravessaria" a lacuna NÃO conta. Total: 4 transições.
+    datas = (pd.date_range("2020-01-05", periods=3, freq="7D").tolist()
+             + pd.date_range("2020-02-16", periods=3, freq="7D").tolist())
+    C = contar_transicoes([1, 1, 2, 2, 4, 4], datas)
+    esperado = np.zeros((4, 4), dtype=int)
+    esperado[0, 0] = esperado[0, 1] = esperado[1, 3] = esperado[3, 3] = 1
+    assert np.array_equal(C, esperado)
+    assert C.sum() == 4
+
+
+def test_contagem_ignora_nivel_ausente():
+    datas = pd.date_range("2020-01-05", periods=3, freq="7D")
+    assert contar_transicoes([1, np.nan, 2], datas).sum() == 0
+
+
+def test_contagem_respeita_ano_maximo_do_treino():
+    # 2022 -> 2022 entra; 2022 -> 2023 e 2023 -> 2023 ficam fora do treino.
+    datas = pd.date_range("2022-12-18", periods=4, freq="7D")
+    anos = [2022, 2022, 2023, 2023]
+    C = contar_transicoes([1, 2, 3, 4], datas, ano_max=2022, anos=anos)
+    assert C.sum() == 1 and C[0, 1] == 1
+
+
+def test_previsao_markov_e_linha_de_P_h():
+    p = prever_markov(P_REF, 1, 4)
+    assert np.allclose(p, [0.728667, 0.172331, 0.077617, 0.021385], atol=1e-6)  # e1 P^4, Tabela 1
+    assert p.sum() == pytest.approx(1.0, abs=1e-12)
+    assert np.allclose(prever_markov(P_REF, 3, 1), P_REF[2])                       # h = 1: linha de P
+
+
+def test_brier_a_mao():
+    # Previu (0,7; 0,2; 0,1; 0) e ocorreu o nível 1: 0,3² + 0,2² + 0,1² = 0,14.
+    assert pontuacao_brier(np.array([[0.7, 0.2, 0.1, 0.0]]), [1]) == pytest.approx(0.14)
+    assert pontuacao_brier(np.array([[0, 0, 1.0, 0]]), [3]) == pytest.approx(0.0)   # previsão perfeita
+
+
+def test_log_a_mao_e_piso():
+    assert pontuacao_log(np.array([[0.5, 0.5, 0, 0]]), [1]) == pytest.approx(np.log(2))
+    # Probabilidade zero para o que ocorreu: o piso de 1e-6 dá -ln(1e-6) ≈ 13,8 (finito).
+    assert pontuacao_log(np.array([[1.0, 0, 0, 0]]), [4]) == pytest.approx(-np.log(1e-6))
+# [/IA]

@@ -361,3 +361,49 @@ def menor_m_norma_inf_menor_que_1(Q: np.ndarray, m_max: int = 1000) -> int | Non
         Qm = Qm @ Q
     return None
 # [/IA]
+
+
+# [IA] Claude (Anthropic, Opus 5.5) - 03/12/2026 - Funções da Etapa 7, parte 1 (contagem de transições
+# com filtro de período, previsão por potência de matriz e pontuações de Brier e logarítmica),
+# desenvolvidas com o auxílio de inteligência artificial, para dar mais agilidade à produção do trabalho.
+def contar_transicoes(niveis, datas, ano_max: int | None = None, anos=None) -> np.ndarray:
+    """Matriz de contagens C (4×4) de transições válidas X_t -> X_{t+1}.
+
+    Uma transição é válida quando as duas semanas são consecutivas (7 dias) e ambas têm
+    nível registrado: nenhuma transição atravessa uma lacuna.
+    Se ano_max for dado (com `anos` = ano epidemiológico de cada semana), só entram
+    transições cujas DUAS semanas têm ano <= ano_max (usado para o período de treino).
+    """
+    niveis = np.asarray(niveis, dtype=float)
+    datas = np.asarray(datas, dtype="datetime64[D]")
+    C = np.zeros((4, 4), dtype=int)
+    for t in range(len(niveis) - 1):
+        if np.isnan(niveis[t]) or np.isnan(niveis[t + 1]):
+            continue
+        if datas[t + 1] - datas[t] != np.timedelta64(7, "D"):
+            continue                                  # lacuna: não conta
+        if ano_max is not None and (anos[t] > ano_max or anos[t + 1] > ano_max):
+            continue                                  # fora do período de treino
+        C[int(niveis[t]) - 1, int(niveis[t + 1]) - 1] += 1
+    return C
+
+
+def prever_markov(P: np.ndarray, estado_atual: int, h: int) -> np.ndarray:
+    """Previsão a h semanas: p = e_{X_t} P^h (linha X_t de P^h). estado_atual de 1 a 4."""
+    return potencia_quadrados_sucessivos(P, h)[estado_atual - 1]
+
+
+def pontuacao_brier(previsoes: np.ndarray, observados) -> float:
+    """Brier multicategoria: BS = (1/T) Σ_t ||p_t - e_{X_{t+h}}||_2^2. Menor é melhor."""
+    previsoes = np.asarray(previsoes, dtype=float)
+    reais = np.zeros_like(previsoes)
+    reais[np.arange(len(previsoes)), np.asarray(observados, dtype=int) - 1] = 1.0
+    return float(np.mean(np.sum((previsoes - reais) ** 2, axis=1)))
+
+
+def pontuacao_log(previsoes: np.ndarray, observados, piso: float = 1e-6) -> float:
+    """Pontuação logarítmica: -(1/T) Σ_t ln p_t(X_{t+h}), com piso de 1e-6 para evitar ln(0)."""
+    previsoes = np.asarray(previsoes, dtype=float)
+    p_obs = previsoes[np.arange(len(previsoes)), np.asarray(observados, dtype=int) - 1]
+    return float(-np.mean(np.log(np.maximum(p_obs, piso))))
+# [/IA]

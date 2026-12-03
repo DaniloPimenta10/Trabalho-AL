@@ -99,3 +99,14 @@ Este documento registra o histórico de interações e o suporte de ferramentas 
 - **Validação:** Testes executados com `pytest` (45 testes aprovados); B ficou dentro do intervalo de 95% nos três cenários; erro da série de Neumann abaixo de 10⁻¹⁰ para K = 2000.
 - **Revisão manual (2026-12-03):** Código e testes validados manualmente.
 - **Trechos afetados:** Funções novas de `src/markov.py`, bloco das partes (c) e (d) de `src/etapa06.py` e os testes novos de `tests/test_markov.py` (marcados com `[IA]` ... `[/IA]`).
+
+---
+
+## Etapa 7: Validação Fora da Amostra
+
+### 10. Parte 1 da Etapa 7: treino/teste e pontuações (`src/markov.py`, `src/etapa07.py`, `tests/test_markov.py`)
+- **Ferramenta / Modelo:** Claude (Anthropic), Opus 5.5
+- **Data:** 2026-12-03
+- **Descrição do Uso:** Desenvolvimento, com o auxílio de inteligência artificial e com o objetivo de dar mais agilidade à produção do trabalho, das funções de contagem de transições válidas com filtro de período (`contar_transicoes`), previsão por potência de matriz (`prever_markov`) e pontuações de Brier multicategoria (`pontuacao_brier`) e logarítmica com piso de 10⁻⁶ (`pontuacao_log`) em `src/markov.py`; do script `src/etapa07.py`, que estima P̂ com as transições de 2015–2022, prevê as semanas de 2023–2025 em h ∈ {1, 4, 8} e compara a cadeia de Markov com persistência e climatologia para Serra e Linhares; e dos testes correspondentes, incluindo a contagem de transições em uma série pequena com lacuna construída à mão.
+- **Validação:** Verificações por `assert` no script (cada previsão soma 1; nenhuma semana do teste no treino) e testes executados com `pytest` (51 testes aprovados).
+- **Trechos afetados:** Funções novas de `src/markov.py`, todo o `src/etapa07.py` e os testes novos de `tests/test_markov.py` (marcados com `[IA]` ... `[/IA]`).
