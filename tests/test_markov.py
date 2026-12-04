@@ -426,3 +426,56 @@ def test_log_a_mao_e_piso():
     # Probabilidade zero para o que ocorreu: o piso de 1e-6 dá -ln(1e-6) ≈ 13,8 (finito).
     assert pontuacao_log(np.array([[1.0, 0, 0, 0]]), [4]) == pytest.approx(-np.log(1e-6))
 # [/IA]
+
+
+# [IA] Claude (Anthropic, Opus 5.5) - 04/12/2026 - Testes da Etapa 8, parte (a), desenvolvidos com o
+# auxílio de inteligência artificial, para dar mais agilidade à produção do trabalho: contagem por
+# semestre em série construída à mão, G² com conta à mão, concordância com scipy e Proposição 1.
+from markov import (  # noqa: E402
+    contar_transicoes_sazonais,
+    estatistica_G2,
+    estatistica_G2_scipy,
+)
+
+
+def test_contagem_sazonal_a_mao():
+    # SE 25, 26, 27, 28 consecutivas: 25->26 e 26->27 começam no semestre A; 27->28 no B.
+    datas = pd.date_range("2020-06-14", periods=4, freq="7D")
+    C_A, C_B = contar_transicoes_sazonais([1, 2, 3, 4], datas, [25, 26, 27, 28])
+    assert C_A[0, 1] == 1 and C_A[1, 2] == 1 and C_A.sum() == 2
+    assert C_B[2, 3] == 1 and C_B.sum() == 1
+    assert np.array_equal(C_A + C_B, contar_transicoes([1, 2, 3, 4], datas))   # A + B = total
+
+
+def test_G2_zero_quando_grupos_iguais():
+    C = np.array([[8, 2, 0, 0], [1, 5, 1, 0], [0, 2, 4, 1], [1, 0, 1, 6]])
+    G2, _ = estatistica_G2([C, C])
+    assert G2 == pytest.approx(0.0, abs=1e-12)        # mesma dinâmica: nenhuma evidência contra
+
+
+def test_G2_a_mao():
+    # Linha 1: semestre A = (8, 2), semestre B = (2, 8); juntos p = (0,5; 0,5).
+    # G² = 2[8 ln(0,8/0,5) + 2 ln(0,2/0,5) + 2 ln(0,2/0,5) + 8 ln(0,8/0,5)] = 2[16 ln 1,6 + 4 ln 0,4]
+    C_A = np.zeros((4, 4)); C_A[0, :2] = [8, 2]
+    C_B = np.zeros((4, 4)); C_B[0, :2] = [2, 8]
+    G2, gl = estatistica_G2([C_A, C_B])
+    assert G2 == pytest.approx(2 * (16 * np.log(1.6) + 4 * np.log(0.4)), abs=1e-12)  # ≈ 7,7098
+    assert gl == 1                                     # só a linha 1 tem 2 destinos: 2 - 1 = 1
+
+
+def test_G2_concorda_com_scipy():
+    rng = np.random.default_rng(2026)                  # semente exigida pelo enunciado
+    C_A = rng.integers(1, 40, size=(4, 4))
+    C_B = rng.integers(1, 40, size=(4, 4))
+    G2, gl = estatistica_G2([C_A, C_B])
+    G2_sp, gl_sp = estatistica_G2_scipy([C_A, C_B])
+    assert G2 == pytest.approx(G2_sp, abs=1e-9)
+    assert gl == gl_sp == 12                           # 4 linhas × (4 - 1)
+
+
+def test_produto_de_estocasticas_e_estocastico():
+    # Proposição 1: P Q estocástica; aqui P_ref^26 · (P_ref^T normalizada)^26.
+    Q = P_REF.T / P_REF.T.sum(axis=1, keepdims=True)
+    A = potencia_quadrados_sucessivos(P_REF, 26) @ potencia_quadrados_sucessivos(Q, 26)
+    verificar_estocastica(A, tol=1e-10)
+# [/IA]

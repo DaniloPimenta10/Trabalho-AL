@@ -119,3 +119,15 @@ Este documento registra o histórico de interações e o suporte de ferramentas 
 - **Validação:** Execução do script e inspeção visual dos gráficos; as previsões reutilizam `montar_previsoes`, que verifica por `assert` que cada previsão soma 1 e que nenhuma semana do teste entra no treino (`pytest`, 51 testes aprovados).
 - **Revisão manual (2026-12-03):** Código e testes validados manualmente.
 - **Trechos afetados:** Bloco da parte 2 em `src/etapa07.py` (marcado com `[IA]` ... `[/IA]`).
+
+---
+
+## Etapa 8: Homogeneidade, Ordem e Municípios
+
+### 12. Parte (a) da Etapa 8: sazonalidade (`src/markov.py`, `src/etapa08.py`, `tests/test_markov.py`, `requirements.txt`)
+- **Ferramenta / Modelo:** Claude (Anthropic), Opus 5.5
+- **Data:** 2026-12-04
+- **Descrição do Uso:** Desenvolvimento, com o auxílio de inteligência artificial e com o objetivo de dar mais agilidade à produção do trabalho, das funções de contagem de transições por semestre epidemiológico (`contar_transicoes_sazonais`) e do teste de homogeneidade por razão de verossimilhança em duas implementações independentes (`estatistica_G2`, pela fórmula do enunciado, e `estatistica_G2_scipy`, por tabelas de contingência em `scipy.stats.chi2_contingency`) em `src/markov.py`; do script `src/etapa08.py`, parte (a), que estima P̂_A (SE 1–26) e P̂_B (SE 27 em diante) para o ES agregado, aplica o teste G² contra o quantil 0,95 da qui-quadrado e calcula a matriz anual A = P̂_A²⁶ P̂_B²⁶ e sua distribuição estacionária; dos testes correspondentes; e inclusão de `scipy` no `requirements.txt`.
+- **Validação:** Verificações por `assert` no script (C_A + C_B igual à matriz de contagens do ES da Etapa 2; G² e graus de liberdade iguais nas duas implementações; matrizes estocásticas) e testes executados com `pytest` (56 testes aprovados).
+- **Revisão manual (2026-12-04):** Código e testes validados manualmente.
+- **Trechos afetados:** Funções novas de `src/markov.py`, todo o `src/etapa08.py`, os testes novos de `tests/test_markov.py` (marcados com `[IA]` ... `[/IA]`) e a linha `scipy` do `requirements.txt`.

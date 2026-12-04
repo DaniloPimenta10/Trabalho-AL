@@ -407,3 +407,81 @@ def pontuacao_log(previsoes: np.ndarray, observados, piso: float = 1e-6) -> floa
     p_obs = previsoes[np.arange(len(previsoes)), np.asarray(observados, dtype=int) - 1]
     return float(-np.mean(np.log(np.maximum(p_obs, piso))))
 # [/IA]
+
+
+# [IA] Claude (Anthropic, Opus 5.5) - 04/12/2026 - Funções da Etapa 8, parte (a) (contagem de transições
+# por semestre epidemiológico e teste de homogeneidade G² por duas implementações), desenvolvidas com
+# o auxílio de inteligência artificial, para dar mais agilidade à produção do trabalho.
+def contar_transicoes_sazonais(niveis, datas, semanas_ep, corte: int = 26) -> tuple[np.ndarray, np.ndarray]:
+    """Separa as transições válidas pela semana epidemiológica em que COMEÇAM.
+
+    Grupo A: transições que começam nas SE 1..corte (1º semestre).
+    Grupo B: transições que começam nas SE corte+1 em diante (2º semestre).
+    Como cada transição válida cai em exatamente um grupo, C_A + C_B = C (matriz total).
+    """
+    niveis = np.asarray(niveis, dtype=float)
+    datas = np.asarray(datas, dtype="datetime64[D]")
+    semanas_ep = np.asarray(semanas_ep, dtype=int)
+    C_A = np.zeros((4, 4), dtype=int)
+    C_B = np.zeros((4, 4), dtype=int)
+    for t in range(len(niveis) - 1):
+        if np.isnan(niveis[t]) or np.isnan(niveis[t + 1]):
+            continue
+        if datas[t + 1] - datas[t] != np.timedelta64(7, "D"):
+            continue                                   # lacuna: não conta
+        alvo = C_A if semanas_ep[t] <= corte else C_B
+        alvo[int(niveis[t]) - 1, int(niveis[t + 1]) - 1] += 1
+    return C_A, C_B
+
+
+def estatistica_G2(contagens_por_grupo: list[np.ndarray]) -> tuple[float, int]:
+    """Teste de razão de verossimilhança para homogeneidade entre grupos (ex.: semestres A e B).
+
+    G² = 2 Σ_s Σ_ij n_ij^(s) ln( p̂_ij^(s) / p̂_ij ),
+    em que p̂^(s) é a matriz estimada só com o grupo s e p̂ é a matriz com todos os grupos juntos.
+    Termos com n_ij^(s) = 0 valem 0 (limite de x ln x quando x -> 0).
+
+    Graus de liberdade: gl = (S - 1) Σ_i (c_i - 1), em que c_i é o número de entradas positivas
+    da linha i da matriz agregada (com S = 2 grupos, gl = Σ_i (c_i - 1)). Linhas sem nenhuma
+    transição não têm parâmetros e ficam de fora.
+    """
+    grupos = [np.asarray(C, dtype=float) for C in contagens_por_grupo]
+    total = sum(grupos)
+    p_total = np.divide(total, total.sum(axis=1, keepdims=True),
+                        out=np.zeros_like(total), where=total.sum(axis=1, keepdims=True) > 0)
+
+    G2 = 0.0
+    for C in grupos:
+        p_grupo = np.divide(C, C.sum(axis=1, keepdims=True),
+                            out=np.zeros_like(C), where=C.sum(axis=1, keepdims=True) > 0)
+        mascara = C > 0
+        G2 += float(np.sum(C[mascara] * np.log(p_grupo[mascara] / p_total[mascara])))
+    G2 *= 2.0
+
+    c = (total > 0).sum(axis=1)
+    gl = int((len(grupos) - 1) * np.sum(c[c > 0] - 1))
+    return G2, gl
+
+
+def estatistica_G2_scipy(contagens_por_grupo: list[np.ndarray]) -> tuple[float, int]:
+    """Segunda implementação de G², independente: para cada estado de origem i, monta a tabela de
+    contingência (grupo × destino) e usa scipy.stats.chi2_contingency com
+    lambda_="log-likelihood" (estatística G de Wilks). Somando as linhas, obtém-se G² e gl."""
+    from scipy.stats import chi2_contingency
+
+    grupos = [np.asarray(C, dtype=float) for C in contagens_por_grupo]
+    total = sum(grupos)
+    G2, gl = 0.0, 0
+    for i in range(total.shape[0]):
+        colunas = total[i] > 0
+        if colunas.sum() < 2:
+            continue                          # 0 ou 1 destino possível: nada a testar nesta linha
+        tabela = np.array([C[i, colunas] for C in grupos])
+        tabela = tabela[tabela.sum(axis=1) > 0]   # grupo sem nenhuma saída de i não entra
+        if tabela.shape[0] < 2:
+            continue
+        estat, _, graus, _ = chi2_contingency(tabela, correction=False, lambda_="log-likelihood")
+        G2 += float(estat)
+        gl += int(graus)
+    return G2, gl
+# [/IA]
