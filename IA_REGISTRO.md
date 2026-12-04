@@ -109,4 +109,12 @@ Este documento registra o histórico de interações e o suporte de ferramentas 
 - **Data:** 2026-12-03
 - **Descrição do Uso:** Desenvolvimento, com o auxílio de inteligência artificial e com o objetivo de dar mais agilidade à produção do trabalho, das funções de contagem de transições válidas com filtro de período (`contar_transicoes`), previsão por potência de matriz (`prever_markov`) e pontuações de Brier multicategoria (`pontuacao_brier`) e logarítmica com piso de 10⁻⁶ (`pontuacao_log`) em `src/markov.py`; do script `src/etapa07.py`, que estima P̂ com as transições de 2015–2022, prevê as semanas de 2023–2025 em h ∈ {1, 4, 8} e compara a cadeia de Markov com persistência e climatologia para Serra e Linhares; e dos testes correspondentes, incluindo a contagem de transições em uma série pequena com lacuna construída à mão.
 - **Validação:** Verificações por `assert` no script (cada previsão soma 1; nenhuma semana do teste no treino) e testes executados com `pytest` (51 testes aprovados).
+- **Revisão manual (2026-12-03):** Código e testes validados manualmente.
 - **Trechos afetados:** Funções novas de `src/markov.py`, todo o `src/etapa07.py` e os testes novos de `tests/test_markov.py` (marcados com `[IA]` ... `[/IA]`).
+
+### 11. Parte 2 da Etapa 7: previsão de vermelho em 2024 (`src/etapa07.py`)
+- **Ferramenta / Modelo:** Claude (Anthropic), Opus 5.5
+- **Data:** 2026-12-03
+- **Descrição do Uso:** Desenvolvimento, com o auxílio de inteligência artificial e com o objetivo de dar mais agilidade à produção do trabalho, das funções `serie_prevista_nivel4` e `plotar_2024` em `src/etapa07.py`, que montam, para cada semana-alvo de 2024, a probabilidade de nível 4 prevista 4 semanas antes (cadeia de Markov e climatologia) e o nível observado, gerando as tabelas `e7_previsao_2024_*.csv` e os gráficos `e7_previsao_2024_*.png` para Serra e Linhares (escala de cinza, semanas observadas em nível 4 sombreadas).
+- **Validação:** Execução do script e inspeção visual dos gráficos; as previsões reutilizam `montar_previsoes`, que verifica por `assert` que cada previsão soma 1 e que nenhuma semana do teste entra no treino (`pytest`, 51 testes aprovados).
+- **Trechos afetados:** Bloco da parte 2 em `src/etapa07.py` (marcado com `[IA]` ... `[/IA]`).
