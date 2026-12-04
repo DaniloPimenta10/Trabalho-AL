@@ -117,4 +117,5 @@ Este documento registra o histórico de interações e o suporte de ferramentas 
 - **Data:** 2026-12-03
 - **Descrição do Uso:** Desenvolvimento, com o auxílio de inteligência artificial e com o objetivo de dar mais agilidade à produção do trabalho, das funções `serie_prevista_nivel4` e `plotar_2024` em `src/etapa07.py`, que montam, para cada semana-alvo de 2024, a probabilidade de nível 4 prevista 4 semanas antes (cadeia de Markov e climatologia) e o nível observado, gerando as tabelas `e7_previsao_2024_*.csv` e os gráficos `e7_previsao_2024_*.png` para Serra e Linhares (escala de cinza, semanas observadas em nível 4 sombreadas).
 - **Validação:** Execução do script e inspeção visual dos gráficos; as previsões reutilizam `montar_previsoes`, que verifica por `assert` que cada previsão soma 1 e que nenhuma semana do teste entra no treino (`pytest`, 51 testes aprovados).
+- **Revisão manual (2026-12-03):** Código e testes validados manualmente.
 - **Trechos afetados:** Bloco da parte 2 em `src/etapa07.py` (marcado com `[IA]` ... `[/IA]`).
