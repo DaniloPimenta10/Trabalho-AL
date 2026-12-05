@@ -485,3 +485,95 @@ def estatistica_G2_scipy(contagens_por_grupo: list[np.ndarray]) -> tuple[float, 
         gl += int(graus)
     return G2, gl
 # [/IA]
+
+
+# [IA] Claude (Anthropic, Opus 5.5) - 04/12/2026 - Funções da Etapa 8, parte (b) (cadeia de 2ª ordem
+# como cadeia de 1ª ordem em 16 estados, log-verossimilhanças das ordens 1 e 2, BIC e marginais),
+# desenvolvidas com o auxílio de inteligência artificial, para dar mais agilidade à produção do trabalho.
+def indice_par(i: int, j: int) -> int:
+    """Índice do estado ampliado (X_{t-1}, X_t) = (i, j), com níveis de 1 a 4: 0..15."""
+    return 4 * (i - 1) + (j - 1)
+
+
+def contar_triplas(niveis, datas) -> np.ndarray:
+    """N[i, j, k] = número de triplas (X_{t-1}, X_t, X_{t+1}) = (i+1, j+1, k+1) em três semanas
+    consecutivas com nível registrado. Nenhuma tripla atravessa lacuna."""
+    niveis = np.asarray(niveis, dtype=float)
+    datas = np.asarray(datas, dtype="datetime64[D]")
+    semana = np.timedelta64(7, "D")
+    N = np.zeros((4, 4, 4), dtype=int)
+    for t in range(1, len(niveis) - 1):
+        trio = niveis[t - 1:t + 2]
+        if np.any(np.isnan(trio)):
+            continue
+        if datas[t] - datas[t - 1] != semana or datas[t + 1] - datas[t] != semana:
+            continue
+        N[int(trio[0]) - 1, int(trio[1]) - 1, int(trio[2]) - 1] += 1
+    return N
+
+
+def matriz_segunda_ordem(N: np.ndarray, P1: np.ndarray) -> tuple[np.ndarray, list[tuple[int, int]]]:
+    """Matriz 16×16 da cadeia de 2ª ordem escrita como cadeia de 1ª ordem nos pares (i, j).
+
+    Do estado (i, j) só se vai a (j, k), com probabilidade p̂_(ij)k = n_ijk / n_ij· (máxima
+    verossimilhança). As demais entradas da linha são zero (estrutura (i, j) -> (j, k)).
+    Um par (i, j) sem nenhuma tripla observada não tem estimativa; nesse caso usamos a linha j da
+    cadeia de 1ª ordem (P1) para manter a matriz estocástica, e o par é devolvido na lista.
+    """
+    P16 = np.zeros((16, 16))
+    sem_dados = []
+    for i in range(1, 5):
+        for j in range(1, 5):
+            linha = N[i - 1, j - 1].astype(float)
+            probs = linha / linha.sum() if linha.sum() > 0 else np.asarray(P1, dtype=float)[j - 1]
+            if linha.sum() == 0:
+                sem_dados.append((i, j))
+            for k in range(1, 5):
+                P16[indice_par(i, j), indice_par(j, k)] = probs[k - 1]
+    return P16, sem_dados
+
+
+def loglik_ordem1(N: np.ndarray) -> tuple[float, int]:
+    """Log-verossimilhança da 1ª ordem nas MESMAS transições j -> k usadas pela 2ª ordem.
+
+    p̂_jk = Σ_i n_ijk / Σ_i Σ_k n_ijk  e  ℓ1 = Σ n_jk ln p̂_jk.
+    Parâmetros livres: Σ_j (c_j - 1), com c_j = número de destinos observados a partir de j.
+    """
+    n_jk = N.sum(axis=0).astype(float)
+    ll, k = 0.0, 0
+    for j in range(4):
+        tot = n_jk[j].sum()
+        if tot == 0:
+            continue
+        pos = n_jk[j] > 0
+        ll += float(np.sum(n_jk[j, pos] * np.log(n_jk[j, pos] / tot)))
+        k += int(pos.sum()) - 1
+    return ll, k
+
+
+def loglik_ordem2(N: np.ndarray) -> tuple[float, int]:
+    """Log-verossimilhança da 2ª ordem: ℓ2 = Σ n_ijk ln(n_ijk / n_ij·).
+    Parâmetros livres: Σ_(i,j) (c_ij - 1), contando só os pares (i, j) observados."""
+    ll, k = 0.0, 0
+    for i in range(4):
+        for j in range(4):
+            linha = N[i, j].astype(float)
+            tot = linha.sum()
+            if tot == 0:
+                continue
+            pos = linha > 0
+            ll += float(np.sum(linha[pos] * np.log(linha[pos] / tot)))
+            k += int(pos.sum()) - 1
+    return ll, k
+
+
+def bic(loglik: float, n_parametros: int, n_obs: int) -> float:
+    """BIC = -2ℓ + k ln n. Menor é melhor: premia o ajuste e penaliza o número de parâmetros."""
+    return float(-2.0 * loglik + n_parametros * np.log(n_obs))
+
+
+def marginais_pares(pi16: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Marginais da distribuição nos pares (X_{t-1}, X_t): (de X_{t-1}, de X_t)."""
+    M = np.asarray(pi16, dtype=float).reshape(4, 4)   # M[i, j] = π(i, j)
+    return M.sum(axis=1), M.sum(axis=0)
+# [/IA]

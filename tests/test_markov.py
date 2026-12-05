@@ -479,3 +479,75 @@ def test_produto_de_estocasticas_e_estocastico():
     A = potencia_quadrados_sucessivos(P_REF, 26) @ potencia_quadrados_sucessivos(Q, 26)
     verificar_estocastica(A, tol=1e-10)
 # [/IA]
+
+
+# [IA] Claude (Anthropic, Opus 5.5) - 04/12/2026 - Testes da Etapa 8, parte (b), desenvolvidos com o
+# auxílio de inteligência artificial, para dar mais agilidade à produção do trabalho: triplas em série
+# construída à mão, estrutura (i, j) -> (j, k), log-verossimilhanças, BIC e marginais.
+from markov import (  # noqa: E402
+    bic,
+    contar_triplas,
+    indice_par,
+    loglik_ordem1,
+    loglik_ordem2,
+    marginais_pares,
+    matriz_segunda_ordem,
+)
+
+
+def _P16_de_P_ref():
+    # Uma cadeia de 1ª ordem vista como 2ª ordem: p_(ij)k = p_jk para qualquer i.
+    N = np.zeros((4, 4, 4))
+    for i in range(4):
+        N[i] = P_REF * 100
+    return matriz_segunda_ordem(N, P_REF)[0]
+
+
+def test_triplas_a_mao_com_lacuna():
+    # 1 2 3 | lacuna | 3 3 4: triplas válidas (1,2,3) e (3,3,4). Nenhuma atravessa a lacuna.
+    datas = (pd.date_range("2020-01-05", periods=3, freq="7D").tolist()
+             + pd.date_range("2020-02-16", periods=3, freq="7D").tolist())
+    N = contar_triplas([1, 2, 3, 3, 3, 4], datas)
+    assert N.sum() == 2
+    assert N[0, 1, 2] == 1 and N[2, 2, 3] == 1
+
+
+def test_estrutura_16_estados():
+    P16 = _P16_de_P_ref()
+    verificar_estocastica(P16, tol=1e-12)                       # linhas estocásticas
+    for i in range(1, 5):
+        for j in range(1, 5):
+            linha = P16[indice_par(i, j)]
+            permitidos = [indice_par(j, k) for k in range(1, 5)]
+            proibidos = [c for c in range(16) if c not in permitidos]
+            assert np.all(linha[proibidos] == 0)                # só (i, j) -> (j, k)
+
+
+def test_par_sem_dados_usa_primeira_ordem():
+    N = np.zeros((4, 4, 4)); N[0, 0] = [5, 5, 0, 0]             # só o par (1,1) observado
+    P16, sem_dados = matriz_segunda_ordem(N, P_REF)
+    assert (1, 1) not in sem_dados and len(sem_dados) == 15
+    assert np.allclose(P16[indice_par(2, 3), [indice_par(3, k) for k in range(1, 5)]], P_REF[2])
+
+
+def test_marginais_de_cadeia_de_1a_ordem_reproduzem_pi():
+    # Se a 2ª ordem não acrescenta memória, a marginal de π16 é o π de 4 estados.
+    P16 = _P16_de_P_ref()
+    ontem, hoje = marginais_pares(pi_sistema_linear(P16))
+    assert np.allclose(hoje, PI_REF, atol=1e-6)
+    assert np.allclose(ontem, hoje, atol=1e-12)
+
+
+def test_loglik_a_mao():
+    # Origem 1 vinda de 1: destinos (1, 2) com contagens (3, 1); vinda de 2: (1, 3).
+    N = np.zeros((4, 4, 4)); N[0, 0, :2] = [3, 1]; N[1, 0, :2] = [1, 3]
+    ll1, k1 = loglik_ordem1(N)          # juntando: (4, 4) -> p = (0,5; 0,5)
+    ll2, k2 = loglik_ordem2(N)
+    assert ll1 == pytest.approx(8 * np.log(0.5)) and k1 == 1
+    assert ll2 == pytest.approx(2 * (3 * np.log(0.75) + np.log(0.25))) and k2 == 2
+    assert ll2 >= ll1                    # o modelo maior nunca se ajusta pior
+
+
+def test_bic_formula():
+    assert bic(-100.0, 10, 100) == pytest.approx(200 + 10 * np.log(100))
+# [/IA]

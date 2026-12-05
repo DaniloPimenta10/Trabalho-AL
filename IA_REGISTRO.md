@@ -131,3 +131,11 @@ Este documento registra o histórico de interações e o suporte de ferramentas 
 - **Validação:** Verificações por `assert` no script (C_A + C_B igual à matriz de contagens do ES da Etapa 2; G² e graus de liberdade iguais nas duas implementações; matrizes estocásticas) e testes executados com `pytest` (56 testes aprovados).
 - **Revisão manual (2026-12-04):** Código e testes validados manualmente.
 - **Trechos afetados:** Funções novas de `src/markov.py`, todo o `src/etapa08.py`, os testes novos de `tests/test_markov.py` (marcados com `[IA]` ... `[/IA]`) e a linha `scipy` do `requirements.txt`.
+
+### 13. Parte (b) da Etapa 8: ordem da cadeia (`src/markov.py`, `src/etapa08.py`, `tests/test_markov.py`)
+- **Ferramenta / Modelo:** Claude (Anthropic), Opus 5.5
+- **Data:** 2026-12-04
+- **Descrição do Uso:** Desenvolvimento, com o auxílio de inteligência artificial e com o objetivo de dar mais agilidade à produção do trabalho, das funções de contagem de triplas consecutivas (`contar_triplas`), montagem da cadeia de 2ª ordem como cadeia de 1ª ordem em 16 estados (`indice_par`, `matriz_segunda_ordem`), log-verossimilhanças das ordens 1 e 2 (`loglik_ordem1`, `loglik_ordem2`), BIC (`bic`) e marginais da distribuição de 16 estados (`marginais_pares`) em `src/markov.py`; da parte (b) de `src/etapa08.py`, que estima a cadeia de 2ª ordem de Serra, verifica a estrutura (i, j) → (j, k), compara as ordens pelo BIC (com duas formas de contar parâmetros) e calcula a distribuição estacionária de 16 estados por dois métodos e suas marginais; e dos testes correspondentes.
+- **Validação:** Verificações por `assert` no script (linhas da matriz 16×16 estocásticas, estrutura (i, j) → (j, k), π de 16 estados igual por sistema linear e por autovetor) e testes executados com `pytest` (62 testes aprovados).
+- **Revisão manual (2026-12-05):** Código e testes validados manualmente.
+- **Trechos afetados:** Funções novas de `src/markov.py`, bloco da parte (b) de `src/etapa08.py` e os testes novos de `tests/test_markov.py` (marcados com `[IA]` ... `[/IA]`).

@@ -1,0 +1,3 @@
+ordem,n_transicoes,log_verossimilhanca,k_parametros_livres,BIC,k_parametros_todos,BIC_k_todos,melhor_pelo_BIC
+1,572,-213.101163,11,496.042855,12,502.391994,False
+2,572,-193.841949,14,476.571843,48,692.442569,True

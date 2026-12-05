@@ -11,11 +11,21 @@ from scipy.stats import chi2
 
 from etapa03 import ler_contagens
 from etapa05 import carregar_serie_ordenada
+from etapa03 import estimar_P
 from markov import (
+    bic,
     contar_transicoes_sazonais,
+    contar_triplas,
     estatistica_G2,
     estatistica_G2_scipy,
+    indice_par,
+    loglik_ordem1,
+    loglik_ordem2,
+    marginais_pares,
+    matriz_segunda_ordem,
+    pi_autovetor,
     pi_sistema_linear,
+    residuo_estacionario,
     potencia_quadrados_sucessivos,
     verificar_estocastica,
 )
@@ -94,6 +104,82 @@ def parte_a(dir_raw: pathlib.Path, dir_tabelas: pathlib.Path) -> None:
     pd.DataFrame(linhas_pi).to_csv(dir_tabelas / "e8a_pi_anual.csv", index=False)
 
 
+# [IA] Claude (Anthropic, Opus 5.5) - 04/12/2026 - Parte (b) da Etapa 8 desenvolvida com o auxílio de
+# inteligência artificial, para dar mais agilidade à produção do trabalho: cadeia de 2ª ordem de Serra
+# como cadeia de 1ª ordem em 16 estados, comparação das ordens 1 e 2 pelo BIC e distribuição
+# estacionária de 16 estados com suas marginais.
+GEOCODE_SERRA = 3205002
+PARES = [f"({i},{j})" for i in range(1, 5) for j in range(1, 5)]
+
+
+def verificar_estrutura_16(P16: np.ndarray) -> None:
+    """Verificação obrigatória: linhas estocásticas e só transições (i, j) -> (j, k)."""
+    verificar_estocastica(P16, tol=1e-12)
+    for i in range(1, 5):
+        for j in range(1, 5):
+            for l in range(1, 5):
+                for k in range(1, 5):
+                    if l != j:
+                        assert P16[indice_par(i, j), indice_par(l, k)] == 0.0,                             f"Transição proibida ({i},{j}) -> ({l},{k})"
+
+
+def parte_b(dir_raw: pathlib.Path, dir_tabelas: pathlib.Path) -> None:
+    """(b) Ordem da cadeia em Serra."""
+    df = carregar_serie_ordenada(dir_raw / f"{GEOCODE_SERRA}.csv")
+    N = contar_triplas(df["nivel"], df["data_dt"])
+    P1 = estimar_P(ler_contagens(dir_tabelas / "e2_C_serra.csv"))
+
+    P16, sem_dados = matriz_segunda_ordem(N, P1)
+    verificar_estrutura_16(P16)
+
+    # Comparação das ordens pelo BIC, nas mesmas n transições (as que têm semana anterior)
+    n = int(N.sum())
+    ll1, k1 = loglik_ordem1(N)
+    ll2, k2 = loglik_ordem2(N)
+    linhas_bic = []
+    for ordem, ll, k_pos, k_cheio in [(1, ll1, k1, 4 * 3), (2, ll2, k2, 16 * 3)]:
+        linhas_bic.append({
+            "ordem": ordem,
+            "n_transicoes": n,
+            "log_verossimilhanca": round(ll, 6),
+            "k_parametros_livres": k_pos,
+            "BIC": round(bic(ll, k_pos, n), 6),
+            "k_parametros_todos": k_cheio,
+            "BIC_k_todos": round(bic(ll, k_cheio, n), 6),
+        })
+    df_bic = pd.DataFrame(linhas_bic)
+    df_bic["melhor_pelo_BIC"] = df_bic["BIC"] == df_bic["BIC"].min()
+    df_bic.to_csv(dir_tabelas / "e8b_bic_serra.csv", index=False)
+
+    # Distribuição estacionária de 16 estados por dois caminhos e marginais
+    pi16 = pi_sistema_linear(P16)
+    pi16_eig = pi_autovetor(P16)
+    dif = float(np.max(np.abs(pi16 - pi16_eig)))
+    assert dif < 1e-10, f"π de 16 estados diverge entre métodos: {dif:.2e}"
+    marg_ontem, marg_hoje = marginais_pares(pi16)
+    pi4 = pi_sistema_linear(P1)
+
+    pd.DataFrame(P16, index=PARES, columns=PARES).round(6).to_csv(dir_tabelas / "e8b_P16_serra.csv")
+    pd.DataFrame({"par": PARES, "pi16": np.round(pi16, 6)}).to_csv(
+        dir_tabelas / "e8b_pi16_serra.csv", index=False)
+
+    linhas_marg = []
+    for nome, v in [("marginal de X_t (pi16)", marg_hoje), ("marginal de X_(t-1) (pi16)", marg_ontem),
+                    ("pi de 4 estados (1a ordem, Etapa 3)", pi4)]:
+        linha = {"distribuicao": nome}
+        linha.update({f"pi_{j + 1}": round(float(v[j]), 6) for j in range(4)})
+        linha["dif_L1_vs_pi4"] = round(float(np.abs(v - pi4).sum()), 6)
+        linhas_marg.append(linha)
+    pd.DataFrame(linhas_marg).to_csv(dir_tabelas / "e8b_marginais_serra.csv", index=False)
+
+    pd.DataFrame([{
+        "pares_sem_dados_usam_1a_ordem": "; ".join(f"({i},{j})" for i, j in sem_dados) or "nenhum",
+        "residuo_pi16": residuo_estacionario(P16, pi16),
+        "dif_pi16_sistema_vs_autovetor": dif,
+    }]).to_csv(dir_tabelas / "e8b_verificacoes_serra.csv", index=False)
+# [/IA]
+
+
 def executar_etapa8() -> None:
     raiz = pathlib.Path(__file__).resolve().parent.parent
     dir_raw = raiz / "data" / "raw"
@@ -101,6 +187,7 @@ def executar_etapa8() -> None:
     dir_tabelas.mkdir(parents=True, exist_ok=True)
 
     parte_a(dir_raw, dir_tabelas)
+    parte_b(dir_raw, dir_tabelas)
 
 
 if __name__ == "__main__":
