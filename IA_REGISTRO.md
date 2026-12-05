@@ -139,3 +139,11 @@ Este documento registra o histórico de interações e o suporte de ferramentas 
 - **Validação:** Verificações por `assert` no script (linhas da matriz 16×16 estocásticas, estrutura (i, j) → (j, k), π de 16 estados igual por sistema linear e por autovetor) e testes executados com `pytest` (62 testes aprovados).
 - **Revisão manual (2026-12-05):** Código e testes validados manualmente.
 - **Trechos afetados:** Funções novas de `src/markov.py`, bloco da parte (b) de `src/etapa08.py` e os testes novos de `tests/test_markov.py` (marcados com `[IA]` ... `[/IA]`).
+
+### 14. Parte (c) da Etapa 8: municípios e população (`src/download_populacao.py`, `src/etapa08.py`, `tests/test_markov.py`)
+- **Ferramenta / Modelo:** Claude (Anthropic), Opus 5.5
+- **Data:** 2026-12-05
+- **Descrição do Uso:** Desenvolvimento, com o auxílio de inteligência artificial e com o objetivo de dar mais agilidade à produção do trabalho, do script de download único da população residente do Censo 2022 (`src/download_populacao.py`: API de agregados do IBGE, tabela 4709, variável 93, municípios do ES), congelada sem edição em `data/ibge/censo2022_populacao_es.json` com SHA-256 em `data/ibge/MANIFEST_populacao.txt`; da parte (c) de `src/etapa08.py` (`carregar_populacao`, com conferência do hash, `metricas_municipio` e `plotar_pi4_populacao`), que calcula π₄, |λ₂| e m₁₄ para os municípios elegíveis (pelo menos 5 semanas em cada nível e 400 transições válidas), gera o gráfico de π₄ contra a população com Serra e Linhares destacados e a tabela dos dez maiores π₄; e dos testes correspondentes.
+- **Validação:** Verificações por `assert` no script (hash da população igual ao manifesto; contagem de transições igual à auditoria da Etapa 1; Serra e Linhares elegíveis) e testes executados com `pytest` (66 testes aprovados), incluindo a conferência de π₄, |λ₂| e m₁₄ de Serra com as Etapas 3, 4 e 5.
+- **Revisão manual (2026-12-05):** Código e testes validados manualmente.
+- **Trechos afetados:** Todo o `src/download_populacao.py`, bloco da parte (c) de `src/etapa08.py` e os testes novos de `tests/test_markov.py` (marcados com `[IA]` ... `[/IA]`).

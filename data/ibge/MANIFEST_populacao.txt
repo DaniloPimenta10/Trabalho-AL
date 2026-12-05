@@ -1,0 +1,3 @@
+Data e Hora do Download: 2026-12-05 11:27:31.142029
+fonte,url,num_municipios,sha256
+IBGE Censo 2022 tabela 4709 variavel 93,https://servicodados.ibge.gov.br/api/v3/agregados/4709/periodos/2022/variaveis/93?localidades=N6[N3[32]],78,1118b0148fba2f324b688c8288404afded3cfcd8b03ef8289e7090ae8bc6b5c4

@@ -5,6 +5,10 @@
 """Etapa 8: a dinâmica é a mesma em toda parte e em todo tempo?"""
 import pathlib
 
+import hashlib
+import json
+
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from scipy.stats import chi2
@@ -13,7 +17,9 @@ from etapa03 import ler_contagens
 from etapa05 import carregar_serie_ordenada
 from etapa03 import estimar_P
 from markov import (
+    autovalores_ordenados,
     bic,
+    contar_transicoes,
     contar_transicoes_sazonais,
     contar_triplas,
     estatistica_G2,
@@ -22,7 +28,9 @@ from markov import (
     loglik_ordem1,
     loglik_ordem2,
     marginais_pares,
+    matriz_primeira_passagem_sistemas,
     matriz_segunda_ordem,
+    menor_k_positivo,
     pi_autovetor,
     pi_sistema_linear,
     residuo_estacionario,
@@ -180,14 +188,111 @@ def parte_b(dir_raw: pathlib.Path, dir_tabelas: pathlib.Path) -> None:
 # [/IA]
 
 
+# [IA] Claude (Anthropic, Opus 5.5) - 05/12/2026 - Parte (c) da Etapa 8 desenvolvida com o auxílio de
+# inteligência artificial, para dar mais agilidade à produção do trabalho: π4, |λ2| e m14 para todos os
+# municípios elegíveis, gráfico de π4 contra a população do Censo 2022 (IBGE, cópia congelada) e
+# tabela dos dez maiores π4.
+GEOCODE_LINHARES = 3203205
+MIN_SEMANAS_POR_NIVEL = 5
+MIN_TRANSICOES = 400
+
+
+def carregar_populacao(dir_ibge: pathlib.Path) -> dict[int, tuple[str, int]]:
+    """Lê a população do Censo 2022 congelada, conferindo antes o SHA-256 com o manifesto."""
+    arquivo = dir_ibge / "censo2022_populacao_es.json"
+    linhas = (dir_ibge / "MANIFEST_populacao.txt").read_text(encoding="utf-8").splitlines()
+    hash_manifesto = linhas[-1].rsplit(",", 1)[1].strip()
+    assert hashlib.sha256(arquivo.read_bytes()).hexdigest() == hash_manifesto,         "Hash da população do IBGE difere do manifesto"
+
+    series = json.loads(arquivo.read_bytes())[0]["resultados"][0]["series"]
+    return {int(s["localidade"]["id"]): (s["localidade"]["nome"].replace(" - ES", ""),
+                                         int(s["serie"]["2022"])) for s in series}
+
+
+def metricas_municipio(caminho: pathlib.Path) -> dict:
+    """π4, |λ2|, m14 e o menor k com P^k > 0 a partir da série de um município."""
+    df = carregar_serie_ordenada(caminho)
+    C = contar_transicoes(df["nivel"], df["data_dt"])
+    P = C / C.sum(axis=1, keepdims=True)
+    verificar_estocastica(P, tol=1e-12)
+    pi = pi_sistema_linear(P)
+    return {
+        "n_transicoes_contadas": int(C.sum()),
+        "pi_4": float(pi[3]),
+        "abs_lambda2": float(np.abs(autovalores_ordenados(P)[1])),
+        "m14_semanas": float(matriz_primeira_passagem_sistemas(P)[0, 3]),
+        "menor_k_positivo": menor_k_positivo(P),
+        "residuo_pi": residuo_estacionario(P, pi),
+    }
+
+
+def plotar_pi4_populacao(df: pd.DataFrame, caminho: pathlib.Path) -> None:
+    """π4 contra a população (escala log), destacando Serra e Linhares por marcador."""
+    fig, ax = plt.subplots(figsize=(8, 5))
+    outros = df[~df["geocode"].isin([GEOCODE_SERRA, GEOCODE_LINHARES])]
+    ax.scatter(outros["populacao_2022"], outros["pi_4"], facecolors="white", edgecolors="black",
+               s=35, label="Demais municípios elegíveis")
+    for geocode, marcador, rotulo in [(GEOCODE_SERRA, "s", "Serra"), (GEOCODE_LINHARES, "^", "Linhares")]:
+        m = df[df["geocode"] == geocode].iloc[0]
+        ax.scatter(m["populacao_2022"], m["pi_4"], marker=marcador, color="black", s=90, label=rotulo)
+        ax.annotate(rotulo, (m["populacao_2022"], m["pi_4"]), xytext=(8, 4),
+                    textcoords="offset points", fontsize=9)
+    ax.set_xscale("log")
+    ax.set_xlabel("População residente — Censo 2022 (IBGE), escala log")
+    ax.set_ylabel("π₄ (fração de longo prazo em nível 4)")
+    ax.set_title(f"π₄ contra a população — {len(df)} municípios elegíveis do ES")
+    ax.grid(True, which="both", linestyle=":", alpha=0.4)
+    ax.legend(fontsize=8)
+    fig.tight_layout()
+    fig.savefig(caminho, dpi=300)
+    plt.close(fig)
+
+
+def parte_c(dir_raw: pathlib.Path, dir_tabelas: pathlib.Path, dir_figuras: pathlib.Path,
+            dir_ibge: pathlib.Path) -> None:
+    """(c) Todos os municípios elegíveis."""
+    populacao = carregar_populacao(dir_ibge)
+    aud = pd.read_csv(dir_tabelas / "e1_auditoria.csv")
+    colunas_nivel = [f"semanas_nivel_{k}" for k in range(1, 5)]
+
+    linhas = []
+    for _, r in aud.iterrows():
+        geocode = int(r["geocode"])
+        nome, pop = populacao[geocode]
+        elegivel = bool(r[colunas_nivel].min() >= MIN_SEMANAS_POR_NIVEL
+                        and r["transicoes_validas"] >= MIN_TRANSICOES)
+        linha = {"geocode": geocode, "municipio": nome, "populacao_2022": pop,
+                 "transicoes_validas": int(r["transicoes_validas"]),
+                 "min_semanas_por_nivel": int(r[colunas_nivel].min()), "elegivel": elegivel}
+        if elegivel:
+            met = metricas_municipio(dir_raw / f"{geocode}.csv")
+            # Verificação: a contagem reproduz as transições válidas da auditoria da Etapa 1
+            assert met["n_transicoes_contadas"] == linha["transicoes_validas"], f"Contagem difere em {nome}"
+            linha.update(met)
+        linhas.append(linha)
+
+    df = pd.DataFrame(linhas)
+    assert df.loc[df["geocode"].isin([GEOCODE_SERRA, GEOCODE_LINHARES]), "elegivel"].all(),         "Serra e Linhares precisam ser elegíveis"
+    df.round(6).to_csv(dir_tabelas / "e8c_municipios.csv", index=False)
+
+    elegiveis = df[df["elegivel"]].copy()
+    elegiveis.nlargest(10, "pi_4")[["municipio", "geocode", "populacao_2022", "pi_4",
+                                    "transicoes_validas", "abs_lambda2", "m14_semanas"]]         .round(6).to_csv(dir_tabelas / "e8c_top10_pi4.csv", index=False)
+    plotar_pi4_populacao(elegiveis, dir_figuras / "e8c_pi4_vs_populacao.png")
+# [/IA]
+
+
 def executar_etapa8() -> None:
     raiz = pathlib.Path(__file__).resolve().parent.parent
     dir_raw = raiz / "data" / "raw"
     dir_tabelas = raiz / "results" / "tabelas"
+    dir_figuras = raiz / "results" / "figuras"
     dir_tabelas.mkdir(parents=True, exist_ok=True)
+    dir_figuras.mkdir(parents=True, exist_ok=True)
 
     parte_a(dir_raw, dir_tabelas)
     parte_b(dir_raw, dir_tabelas)
+    parte_c(dir_raw, dir_tabelas, dir_figuras, raiz / "data" / "ibge")
 
 
 if __name__ == "__main__":

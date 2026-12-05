@@ -551,3 +551,49 @@ def test_loglik_a_mao():
 def test_bic_formula():
     assert bic(-100.0, 10, 100) == pytest.approx(200 + 10 * np.log(100))
 # [/IA]
+
+
+# [IA] Claude (Anthropic, Opus 5.5) - 05/12/2026 - Testes da Etapa 8, parte (c), desenvolvidos com o
+# auxílio de inteligência artificial, para dar mais agilidade à produção do trabalho: leitura da
+# população congelada com conferência de hash e métricas por município conferidas com Serra.
+import hashlib  # noqa: E402
+import json  # noqa: E402
+
+from etapa08 import carregar_populacao, metricas_municipio  # noqa: E402
+
+RAIZ = pathlib.Path(__file__).resolve().parent.parent
+
+
+def _ibge_falso(pasta, conteudo: bytes, hash_manifesto: str):
+    (pasta / "censo2022_populacao_es.json").write_bytes(conteudo)
+    (pasta / "MANIFEST_populacao.txt").write_text(
+        "Data e Hora do Download: teste\nfonte,url,num_municipios,sha256\n"
+        f"IBGE,url,1,{hash_manifesto}\n", encoding="utf-8")
+
+
+def test_populacao_le_nome_e_valor(tmp_path):
+    dados = json.dumps([{"resultados": [{"series": [
+        {"localidade": {"id": "3205002", "nome": "Serra - ES"}, "serie": {"2022": "520653"}}]}]}]).encode()
+    _ibge_falso(tmp_path, dados, hashlib.sha256(dados).hexdigest())
+    assert carregar_populacao(tmp_path) == {3205002: ("Serra", 520653)}
+
+
+def test_populacao_recusa_arquivo_alterado(tmp_path):
+    # Se o arquivo congelado for editado, o hash não bate com o manifesto e a leitura falha.
+    _ibge_falso(tmp_path, b'[{"alterado": true}]', "0" * 64)
+    with pytest.raises(AssertionError):
+        carregar_populacao(tmp_path)
+
+
+def test_populacao_congelada_tem_78_municipios():
+    pop = carregar_populacao(RAIZ / "data" / "ibge")
+    assert len(pop) == 78 and all(v > 0 for _, v in pop.values())
+
+
+def test_metricas_de_serra_conferem_com_etapas_3_e_5():
+    met = metricas_municipio(RAIZ / "data" / "raw" / "3205002.csv")
+    assert met["n_transicoes_contadas"] == 573
+    assert met["pi_4"] == pytest.approx(0.171030, abs=1e-6)          # e3_pi.csv
+    assert met["abs_lambda2"] == pytest.approx(0.879408, abs=1e-6)   # e4_espectro.csv
+    assert met["m14_semanas"] == pytest.approx(60.828326, abs=1e-6)  # e5_primeira_passagem.csv
+# [/IA]
