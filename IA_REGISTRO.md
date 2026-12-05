@@ -147,3 +147,15 @@ Este documento registra o histórico de interações e o suporte de ferramentas 
 - **Validação:** Verificações por `assert` no script (hash da população igual ao manifesto; contagem de transições igual à auditoria da Etapa 1; Serra e Linhares elegíveis) e testes executados com `pytest` (66 testes aprovados), incluindo a conferência de π₄, |λ₂| e m₁₄ de Serra com as Etapas 3, 4 e 5.
 - **Revisão manual (2026-12-05):** Código e testes validados manualmente.
 - **Trechos afetados:** Todo o `src/download_populacao.py`, bloco da parte (c) de `src/etapa08.py` e os testes novos de `tests/test_markov.py` (marcados com `[IA]` ... `[/IA]`).
+
+---
+
+## Reprodutibilidade
+
+### 15. Script `run_all.py`
+- **Ferramenta / Modelo:** Claude (Anthropic), Opus 5.5
+- **Data:** 2026-12-05
+- **Descrição do Uso:** Desenvolvimento, com o auxílio de inteligência artificial e com o objetivo de dar mais agilidade à produção do trabalho, do script `run_all.py`, que executa em ordem as funções principais das Etapas 1 a 8 a partir dos dados congelados (sem acessar a internet e sem rodar os scripts de download), mede o tempo de cada etapa e aceita a opção `--limpo` para apagar `results/tabelas` e `results/figuras` antes de regenerar.
+- **Validação:** Execução de `python run_all.py --limpo` (cerca de 3,5 minutos): todas as 47 tabelas e 15 figuras foram regeneradas e ficaram idênticas às versionadas no repositório (`git status` sem diferenças em `results/`).
+- **Revisão manual (2026-12-05):** Código validado manualmente.
+- **Trechos afetados:** Todo o `run_all.py` (marcado com `[IA]` ... `[/IA]`).
