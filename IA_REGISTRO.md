@@ -159,3 +159,10 @@ Este documento registra o histórico de interações e o suporte de ferramentas 
 - **Validação:** Execução de `python run_all.py --limpo` (cerca de 3,5 minutos): todas as 47 tabelas e 15 figuras foram regeneradas e ficaram idênticas às versionadas no repositório (`git status` sem diferenças em `results/`).
 - **Revisão manual (2026-12-05):** Código validado manualmente.
 - **Trechos afetados:** Todo o `run_all.py` (marcado com `[IA]` ... `[/IA]`).
+
+### 16. Conferência da Etapa 1 com o site do InfoDengue (`src/conferencia_e1.py`, `run_all.py`, `tests/test_markov.py`)
+- **Ferramenta / Modelo:** Claude (Anthropic), Opus 5.5
+- **Data:** 2026-12-05
+- **Descrição do Uso:** Desenvolvimento, com o auxílio de inteligência artificial e com o objetivo de dar mais agilidade à produção do trabalho, do script `src/conferencia_e1.py`, que sorteia com `numpy.random.default_rng(2026)` 10 semanas epidemiológicas dos dados congelados (as mesmas para Serra e Linhares), cria a planilha `data/conferencia/niveis_site.csv` para anotação manual do nível mostrado no site do InfoDengue e gera `results/tabelas/e1_conferencia_infodengue.csv` comparando o nível baixado pela API com o anotado; da inclusão desse passo no `run_all.py`; e dos testes correspondentes. A leitura dos níveis no site é feita manualmente pela dupla.
+- **Validação:** Testes executados com `pytest` (69 testes aprovados): sorteio reprodutível, 10 semanas distintas e marcação de `confere` como verdadeiro, falso ou vazio.
+- **Trechos afetados:** Todo o `src/conferencia_e1.py`, a etapa nova de `run_all.py` e os testes novos de `tests/test_markov.py` (marcados com `[IA]` ... `[/IA]`).

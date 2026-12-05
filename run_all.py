@@ -23,6 +23,7 @@ matplotlib.use("Agg")   # gera as figuras em arquivo, sem abrir janelas
 RAIZ = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(RAIZ / "src"))
 
+import conferencia_e1  # noqa: E402
 import etapa01  # noqa: E402
 import etapa02  # noqa: E402
 import etapa03  # noqa: E402
@@ -35,6 +36,8 @@ import etapa08  # noqa: E402
 # A ordem importa: a Etapa 2 lê a auditoria da Etapa 1, e as Etapas 3 a 8 leem as contagens da Etapa 2.
 ETAPAS = [
     ("Etapa 1 - auditoria dos dados e gráficos exploratórios", etapa01.criar_tabela),
+    ("Etapa 1 - conferência com o site do InfoDengue (10 semanas, semente 2026)",
+     conferencia_e1.executar_conferencia),
     ("Etapa 2 - matrizes de contagem e de transição", etapa02.executar_etapa2),
     ("Etapa 3 - distribuição estacionária", etapa03.executar_etapa3),
     ("Etapa 4 - espectro e convergência", etapa04.executar_etapa4),

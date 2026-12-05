@@ -597,3 +597,37 @@ def test_metricas_de_serra_conferem_com_etapas_3_e_5():
     assert met["abs_lambda2"] == pytest.approx(0.879408, abs=1e-6)   # e4_espectro.csv
     assert met["m14_semanas"] == pytest.approx(60.828326, abs=1e-6)  # e5_primeira_passagem.csv
 # [/IA]
+
+
+# [IA] Claude (Anthropic, Opus 5.5) - 05/12/2026 - Testes desenvolvidos com o auxílio de
+# inteligência artificial, para dar mais agilidade à produção do trabalho: sorteio das 10 semanas
+# da conferência da Etapa 1 (semente 2026) e junção do nível baixado com o anotado do site.
+import pandas as pd  # noqa: E402
+
+from conferencia_e1 import juntar_com_site, sortear_semanas  # noqa: E402
+
+
+def test_sorteio_e_reprodutivel_e_sem_repeticao():
+    semanas = list(range(201501, 201553)) + list(range(201601, 201653))
+    a = sortear_semanas(semanas)
+    assert a == sortear_semanas(semanas)            # mesma semente, mesmo sorteio
+    assert len(a) == 10 and len(set(a)) == 10       # 10 semanas distintas
+    assert a == sorted(a) and set(a) <= set(semanas)
+
+
+def test_sorteio_das_semanas_congeladas():
+    from etapa05 import carregar_serie_ordenada
+    se = carregar_serie_ordenada(RAIZ / "data" / "raw" / "3205002.csv")["SE"]
+    assert sortear_semanas(se) == [201515, 201546, 201650, 201848, 201852,
+                                   201904, 202007, 202151, 202204, 202413]
+
+
+def test_juntar_com_site_marca_confere():
+    baixada = pd.DataFrame({"geocode": [1, 1, 1], "SE": [10, 11, 12], "nivel_baixado": [2, 3, 4]})
+    manual = pd.DataFrame({"geocode": [1, 1, 1], "SE": [10, 11, 12],
+                           "nivel_site": [2, 1, None], "observacao": ["", "divergente", ""]})
+    t = juntar_com_site(baixada, manual)
+    assert t["confere"].iloc[0] == True       # noqa: E712  mesmo nível
+    assert t["confere"].iloc[1] == False      # noqa: E712  nível diferente
+    assert pd.isna(t["confere"].iloc[2])      # ainda não anotado
+# [/IA]
