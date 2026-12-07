@@ -73,7 +73,15 @@ Este documento registra o histórico de interações e o suporte de ferramentas 
 
 ## Etapa 5: Permanência e Primeira Passagem
 
-### 7. Testes da Etapa 5 (`tests/test_markov.py`)
+### 7. Permanência média, distribuição geométrica, matriz M e fórmula de Kac (`src/markov.py`, `src/etapa05.py`)
+- **Ferramenta / Modelo:** Gemini (Google)
+- **Data:** 2026-12-02
+- **Descrição do Uso:** Esclarecimento conceitual sobre permanência média esperada 1/(1 − p̂ᵢᵢ), distribuição geométrica das durações de corridas não censuradas, obtenção da matriz de primeira passagem M = (mᵢⱼ) por quatro sistemas lineares 3×3 e pela matriz fundamental Z = (I − P̂ + 1π)⁻¹, além da Fórmula de Kac (mⱼⱼ = 1/πⱼ). Implementação das funções `permanencia_media_teorica()`, `matriz_primeira_passagem_sistemas()`, `matriz_fundamental()` e `matriz_primeira_passagem_fundamental()` em `src/markov.py`, e criação do script `src/etapa05.py` com extração de corridas não censuradas, medição empírica de tempos de passagem 1 → 4 e 4 → 1, histograma comparativo do nível 4 em escala de cinza e exportação das tabelas CSV.
+- **Validação:** Verificação automática via `assert` garantindo concordância entre os dois métodos de cálculo de M (sistemas 3×3 e matriz fundamental Z) e satisfação da Fórmula de Kac (mⱼⱼ = 1/πⱼ) com discrepância inferior a 10⁻¹⁰, além da conferência das tabelas e figuras geradas em `results/`.
+- **Revisão manual (2026-12-02):** Código, asserções numéricas, tabelas CSV e gráficos revisados e validados manualmente.
+- **Trechos afetados:** Funções novas no final de `src/markov.py` e todo o arquivo `src/etapa05.py` (marcados com `[IA]` ... `[/IA]`).
+
+### 8. Testes da Etapa 5 (`tests/test_markov.py`)
 - **Ferramenta / Modelo:** Claude (Anthropic), Opus 5.5
 - **Data:** 2026-12-03
 - **Descrição do Uso:** Desenvolvimento, com o auxílio de inteligência artificial e com o objetivo de dar mais agilidade à produção do trabalho, dos testes da Etapa 5: m₁₄ e m₄₁ da Tabela 1, fórmula de Kac (mⱼⱼ = 1/πⱼ), concordância entre a matriz M obtida por sistemas 3×3 e pela matriz fundamental Z, equação de primeiro passo, permanência média teórica e extração de corridas não censuradas e de tempos de primeira passagem em séries pequenas construídas à mão (inclusive com lacuna).
@@ -84,7 +92,7 @@ Este documento registra o histórico de interações e o suporte de ferramentas 
 
 ## Etapa 6: Cadeia Absorvente
 
-### 8. Partes (a) e (b) da Etapa 6 (`src/markov.py`, `src/etapa06.py`, `tests/test_markov.py`)
+### 9. Partes (a) e (b) da Etapa 6 (`src/markov.py`, `src/etapa06.py`, `tests/test_markov.py`)
 - **Ferramenta / Modelo:** Claude (Anthropic), Opus 5.5
 - **Data:** 2026-12-03
 - **Descrição do Uso:** Desenvolvimento, com o auxílio de inteligência artificial e com o objetivo de dar mais agilidade à produção do trabalho, das funções de cadeia absorvente em `src/markov.py` (`decompor_absorvente`, `matriz_fundamental_absorvente`, `tempo_absorcao`, `tempo_absorcao_sistema`, `variancia_absorcao`, `prob_absorcao` e `prob_absorcao_sistema`); do script `src/etapa06.py`, que calcula o tempo médio e o desvio-padrão até o primeiro vermelho (nível 4 absorvente) e a matriz B = NR (transientes {2, 3}, absorventes {1, 4}) para Serra, Linhares e ES; e dos testes correspondentes (Tabela 1, B·1 = 1, concordância entre inversa e sistema linear).
@@ -92,7 +100,7 @@ Este documento registra o histórico de interações e o suporte de ferramentas 
 - **Revisão manual (2026-12-03):** Código e testes validados manualmente.
 - **Trechos afetados:** Funções novas de `src/markov.py`, todo o `src/etapa06.py` e os testes novos de `tests/test_markov.py` (marcados com `[IA]` ... `[/IA]`).
 
-### 9. Partes (c) e (d) da Etapa 6 (`src/markov.py`, `src/etapa06.py`, `tests/test_markov.py`)
+### 10. Partes (c) e (d) da Etapa 6 (`src/markov.py`, `src/etapa06.py`, `tests/test_markov.py`)
 - **Ferramenta / Modelo:** Claude (Anthropic), Opus 5.5
 - **Data:** 2026-12-03
 - **Descrição do Uso:** Desenvolvimento, com o auxílio de inteligência artificial e com o objetivo de dar mais agilidade à produção do trabalho, das funções de intervalo de confiança binomial de Wilson (`intervalo_wilson`), erro da soma parcial da série de Neumann com laço explícito (`erros_serie_neumann`) e menor m com ‖Qᵐ‖∞ < 1 (`menor_m_norma_inf_menor_que_1`) em `src/markov.py`; das partes (c) e (d) de `src/etapa06.py` (extração de episódios que começam na entrada 1 → 2 e terminam na primeira visita a 1 ou 4, comparação com B e intervalo de 95%; convergência de Σ Qᵏ para N e gráfico em escala log); e dos testes correspondentes (episódios em séries construídas à mão, inclusive com lacuna, intervalo de Wilson e série de Neumann).
@@ -104,7 +112,7 @@ Este documento registra o histórico de interações e o suporte de ferramentas 
 
 ## Etapa 7: Validação Fora da Amostra
 
-### 10. Parte 1 da Etapa 7: treino/teste e pontuações (`src/markov.py`, `src/etapa07.py`, `tests/test_markov.py`)
+### 11. Parte 1 da Etapa 7: treino/teste e pontuações (`src/markov.py`, `src/etapa07.py`, `tests/test_markov.py`)
 - **Ferramenta / Modelo:** Claude (Anthropic), Opus 5.5
 - **Data:** 2026-12-03
 - **Descrição do Uso:** Desenvolvimento, com o auxílio de inteligência artificial e com o objetivo de dar mais agilidade à produção do trabalho, das funções de contagem de transições válidas com filtro de período (`contar_transicoes`), previsão por potência de matriz (`prever_markov`) e pontuações de Brier multicategoria (`pontuacao_brier`) e logarítmica com piso de 10⁻⁶ (`pontuacao_log`) em `src/markov.py`; do script `src/etapa07.py`, que estima P̂ com as transições de 2015–2022, prevê as semanas de 2023–2025 em h ∈ {1, 4, 8} e compara a cadeia de Markov com persistência e climatologia para Serra e Linhares; e dos testes correspondentes, incluindo a contagem de transições em uma série pequena com lacuna construída à mão.
@@ -112,7 +120,7 @@ Este documento registra o histórico de interações e o suporte de ferramentas 
 - **Revisão manual (2026-12-03):** Código e testes validados manualmente.
 - **Trechos afetados:** Funções novas de `src/markov.py`, todo o `src/etapa07.py` e os testes novos de `tests/test_markov.py` (marcados com `[IA]` ... `[/IA]`).
 
-### 11. Parte 2 da Etapa 7: previsão de vermelho em 2024 (`src/etapa07.py`)
+### 12. Parte 2 da Etapa 7: previsão de vermelho em 2024 (`src/etapa07.py`)
 - **Ferramenta / Modelo:** Claude (Anthropic), Opus 5.5
 - **Data:** 2026-12-03
 - **Descrição do Uso:** Desenvolvimento, com o auxílio de inteligência artificial e com o objetivo de dar mais agilidade à produção do trabalho, das funções `serie_prevista_nivel4` e `plotar_2024` em `src/etapa07.py`, que montam, para cada semana-alvo de 2024, a probabilidade de nível 4 prevista 4 semanas antes (cadeia de Markov e climatologia) e o nível observado, gerando as tabelas `e7_previsao_2024_*.csv` e os gráficos `e7_previsao_2024_*.png` para Serra e Linhares (escala de cinza, semanas observadas em nível 4 sombreadas).
@@ -124,7 +132,7 @@ Este documento registra o histórico de interações e o suporte de ferramentas 
 
 ## Etapa 8: Homogeneidade, Ordem e Municípios
 
-### 12. Parte (a) da Etapa 8: sazonalidade (`src/markov.py`, `src/etapa08.py`, `tests/test_markov.py`, `requirements.txt`)
+### 13. Parte (a) da Etapa 8: sazonalidade (`src/markov.py`, `src/etapa08.py`, `tests/test_markov.py`, `requirements.txt`)
 - **Ferramenta / Modelo:** Claude (Anthropic), Opus 5.5
 - **Data:** 2026-12-04
 - **Descrição do Uso:** Desenvolvimento, com o auxílio de inteligência artificial e com o objetivo de dar mais agilidade à produção do trabalho, das funções de contagem de transições por semestre epidemiológico (`contar_transicoes_sazonais`) e do teste de homogeneidade por razão de verossimilhança em duas implementações independentes (`estatistica_G2`, pela fórmula do enunciado, e `estatistica_G2_scipy`, por tabelas de contingência em `scipy.stats.chi2_contingency`) em `src/markov.py`; do script `src/etapa08.py`, parte (a), que estima P̂_A (SE 1–26) e P̂_B (SE 27 em diante) para o ES agregado, aplica o teste G² contra o quantil 0,95 da qui-quadrado e calcula a matriz anual A = P̂_A²⁶ P̂_B²⁶ e sua distribuição estacionária; dos testes correspondentes; e inclusão de `scipy` no `requirements.txt`.
@@ -132,7 +140,7 @@ Este documento registra o histórico de interações e o suporte de ferramentas 
 - **Revisão manual (2026-12-04):** Código e testes validados manualmente.
 - **Trechos afetados:** Funções novas de `src/markov.py`, todo o `src/etapa08.py`, os testes novos de `tests/test_markov.py` (marcados com `[IA]` ... `[/IA]`) e a linha `scipy` do `requirements.txt`.
 
-### 13. Parte (b) da Etapa 8: ordem da cadeia (`src/markov.py`, `src/etapa08.py`, `tests/test_markov.py`)
+### 14. Parte (b) da Etapa 8: ordem da cadeia (`src/markov.py`, `src/etapa08.py`, `tests/test_markov.py`)
 - **Ferramenta / Modelo:** Claude (Anthropic), Opus 5.5
 - **Data:** 2026-12-04
 - **Descrição do Uso:** Desenvolvimento, com o auxílio de inteligência artificial e com o objetivo de dar mais agilidade à produção do trabalho, das funções de contagem de triplas consecutivas (`contar_triplas`), montagem da cadeia de 2ª ordem como cadeia de 1ª ordem em 16 estados (`indice_par`, `matriz_segunda_ordem`), log-verossimilhanças das ordens 1 e 2 (`loglik_ordem1`, `loglik_ordem2`), BIC (`bic`) e marginais da distribuição de 16 estados (`marginais_pares`) em `src/markov.py`; da parte (b) de `src/etapa08.py`, que estima a cadeia de 2ª ordem de Serra, verifica a estrutura (i, j) → (j, k), compara as ordens pelo BIC (com duas formas de contar parâmetros) e calcula a distribuição estacionária de 16 estados por dois métodos e suas marginais; e dos testes correspondentes.
@@ -140,7 +148,7 @@ Este documento registra o histórico de interações e o suporte de ferramentas 
 - **Revisão manual (2026-12-05):** Código e testes validados manualmente.
 - **Trechos afetados:** Funções novas de `src/markov.py`, bloco da parte (b) de `src/etapa08.py` e os testes novos de `tests/test_markov.py` (marcados com `[IA]` ... `[/IA]`).
 
-### 14. Parte (c) da Etapa 8: municípios e população (`src/download_populacao.py`, `src/etapa08.py`, `tests/test_markov.py`)
+### 15. Parte (c) da Etapa 8: municípios e população (`src/download_populacao.py`, `src/etapa08.py`, `tests/test_markov.py`)
 - **Ferramenta / Modelo:** Claude (Anthropic), Opus 5.5
 - **Data:** 2026-12-05
 - **Descrição do Uso:** Desenvolvimento, com o auxílio de inteligência artificial e com o objetivo de dar mais agilidade à produção do trabalho, do script de download único da população residente do Censo 2022 (`src/download_populacao.py`: API de agregados do IBGE, tabela 4709, variável 93, municípios do ES), congelada sem edição em `data/ibge/censo2022_populacao_es.json` com SHA-256 em `data/ibge/MANIFEST_populacao.txt`; da parte (c) de `src/etapa08.py` (`carregar_populacao`, com conferência do hash, `metricas_municipio` e `plotar_pi4_populacao`), que calcula π₄, |λ₂| e m₁₄ para os municípios elegíveis (pelo menos 5 semanas em cada nível e 400 transições válidas), gera o gráfico de π₄ contra a população com Serra e Linhares destacados e a tabela dos dez maiores π₄; e dos testes correspondentes.
@@ -152,7 +160,7 @@ Este documento registra o histórico de interações e o suporte de ferramentas 
 
 ## Reprodutibilidade
 
-### 15. Script `run_all.py`
+### 16. Script `run_all.py`
 - **Ferramenta / Modelo:** Claude (Anthropic), Opus 5.5
 - **Data:** 2026-12-05
 - **Descrição do Uso:** Desenvolvimento, com o auxílio de inteligência artificial e com o objetivo de dar mais agilidade à produção do trabalho, do script `run_all.py`, que executa em ordem as funções principais das Etapas 1 a 8 a partir dos dados congelados (sem acessar a internet e sem rodar os scripts de download), mede o tempo de cada etapa e aceita a opção `--limpo` para apagar `results/tabelas` e `results/figuras` antes de regenerar.
@@ -160,7 +168,7 @@ Este documento registra o histórico de interações e o suporte de ferramentas 
 - **Revisão manual (2026-12-05):** Código validado manualmente.
 - **Trechos afetados:** Todo o `run_all.py` (marcado com `[IA]` ... `[/IA]`).
 
-### 16. Conferência da Etapa 1 com o site do InfoDengue (`src/conferencia_e1.py`, `run_all.py`, `tests/test_markov.py`)
+### 17. Conferência da Etapa 1 com o site do InfoDengue (`src/conferencia_e1.py`, `run_all.py`, `tests/test_markov.py`)
 - **Ferramenta / Modelo:** Claude (Anthropic), Opus 5.5
 - **Data:** 2026-12-05
 - **Descrição do Uso:** Desenvolvimento, com o auxílio de inteligência artificial e com o objetivo de dar mais agilidade à produção do trabalho, do script `src/conferencia_e1.py`, que sorteia com `numpy.random.default_rng(2026)` 10 semanas epidemiológicas dos dados congelados (as mesmas para Serra e Linhares), cria a planilha `data/conferencia/niveis_site.csv` para anotação manual do nível mostrado no site do InfoDengue e gera `results/tabelas/e1_conferencia_infodengue.csv` comparando o nível baixado pela API com o anotado; da inclusão desse passo no `run_all.py`; e dos testes correspondentes. A leitura dos níveis no site também foi feita com o auxílio da IA: o navegador abriu https://info.dengue.mat.br/alerta/3205002/dengue e https://info.dengue.mat.br/alerta/3203205/dengue (relatório de 28/11/2026) em 05/12/2026 e leu o nível de cada semana sorteada nas séries "Alerta Verde/Amarelo/Laranja/Vermelho" do gráfico da página.
