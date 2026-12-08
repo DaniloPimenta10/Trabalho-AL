@@ -631,3 +631,31 @@ def test_juntar_com_site_marca_confere():
     assert t["confere"].iloc[1] == False      # noqa: E712  nível diferente
     assert pd.isna(t["confere"].iloc[2])      # ainda não anotado
 # [/IA]
+
+
+# [IA] Claude (Anthropic, Opus 5.5) - 08/12/2026 - Testes desenvolvidos com o auxílio de inteligência
+# artificial, para dar mais agilidade à produção do trabalho: conferência com o boletim da Sesa (Canal 3).
+from conferencia_e1 import comparar_com_boletim, totais_anuais  # noqa: E402
+
+
+def test_totais_anuais_soma_por_ano():
+    df = pd.DataFrame({"SE": [202301, 202302, 202401], "casos": [3, 4, 10], "casprov": [2, 4, 9]})
+    t = totais_anuais(df)
+    assert t["ano"].tolist() == [2023, 2024]
+    assert t["casos"].tolist() == [7, 10]
+    assert t["casprov"].tolist() == [6, 9]
+
+
+def test_comparar_com_boletim_razoes():
+    totais = pd.DataFrame({"ano": [2023], "casos": [90], "casprov": [80]})
+    boletim = pd.DataFrame({"geocode": [1], "municipio": ["X"], "ano": [2023], "semanas": ["SE 01 a 52"],
+                            "data_extracao": ["2024-01-02"], "confirmados_laboratorial": [10],
+                            "confirmados_clinico_epidemiologico": [70], "descartados": [20],
+                            "em_investigacao": [0], "em_branco_ignorado": [0], "total_notificacoes": [100],
+                            "boletim": ["b"], "fonte": ["f"]})
+    t = comparar_com_boletim(totais, boletim).iloc[0]
+    assert t["confirmados_boletim"] == 80
+    assert t["notificados_menos_descartados_boletim"] == 80
+    assert t["razao_casos_api_sobre_notificacoes"] == 0.9
+    assert t["razao_casprov_api_sobre_nao_descartados"] == 1.0
+# [/IA]

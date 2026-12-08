@@ -38,6 +38,7 @@ ETAPAS = [
     ("Etapa 1 - auditoria dos dados e gráficos exploratórios", etapa01.criar_tabela),
     ("Etapa 1 - conferência com o site do InfoDengue (10 semanas, semente 2026)",
      conferencia_e1.executar_conferencia),
+    ("Etapa 1 - conferência com o boletim da Sesa-ES (Serra, 2023)", conferencia_e1.executar_conferencia_sesa),
     ("Etapa 2 - matrizes de contagem e de transição", etapa02.executar_etapa2),
     ("Etapa 3 - distribuição estacionária", etapa03.executar_etapa3),
     ("Etapa 4 - espectro e convergência", etapa04.executar_etapa4),
