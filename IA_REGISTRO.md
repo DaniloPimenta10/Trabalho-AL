@@ -175,3 +175,52 @@ Este documento registra o histórico de interações e o suporte de ferramentas 
 - **Validação:** Testes executados com `pytest` (69 testes aprovados): sorteio reprodutível, 10 semanas distintas e marcação de `confere` como verdadeiro, falso ou vazio. Resultado da conferência: 20 de 20 semanas com o mesmo nível no site e na cópia congelada da API.
 - **Revisão manual (2026-12-05):** Código, testes e níveis do site conferidos manualmente.
 - **Trechos afetados:** Todo o `src/conferencia_e1.py`, a etapa nova de `run_all.py` e os testes novos de `tests/test_markov.py` (marcados com `[IA]` ... `[/IA]`).
+
+### 18. Conferência da Etapa 1 com o boletim da Sesa-ES (`src/conferencia_e1.py`, `data/conferencia/sesa_boletim.csv`, `run_all.py`, `tests/test_markov.py`)
+- **Ferramenta / Modelo:** Claude (Anthropic), Opus 5.5
+- **Data:** 2026-12-08
+- **Descrição do Uso:** Desenvolvimento, com o auxílio de inteligência artificial e com o objetivo de dar mais agilidade à produção do trabalho, da conferência do Canal 3: a IA buscou e leu o Boletim Epidemiológico Arboviroses nº 52/2023 da Superintendência Regional de Saúde Metropolitana da Sesa-ES (SE 01 a 52 de 2023, dados extraídos do e-SUS VS em 02/01/2024; https://saude.es.gov.br/media/Regionais%20de%20Sa%C3%BAde/Metropolitana/Boletim%20Arboviroses%20n52%20-%202023%20-%20SRSV_SE%2052.pdf), anotou a linha de Serra da tabela "Distribuição das notificações de dengue por critério de confirmação em cada município no ano de 2023" em `data/conferencia/sesa_boletim.csv` e escreveu as funções `totais_anuais`, `comparar_com_boletim` e `executar_conferencia_sesa`, que somam os casos anuais de Serra na cópia congelada da API e geram `results/tabelas/e1_conferencia_sesa.csv`; inclusão desse passo no `run_all.py`; e testes correspondentes.
+- **Validação:** Testes executados com `pytest` (71 testes aprovados), incluindo soma por ano e cálculo das razões em dados construídos à mão. Resultado: 25.936 casos na API contra 26.886 notificações no boletim (razão 0,9647), mesma ordem de grandeza.
+- **Revisão manual (2026-12-08):** Código, testes e conferência com o boletim validados manualmente.
+- **Trechos afetados:** Bloco novo no final de `src/conferencia_e1.py`, o arquivo `data/conferencia/sesa_boletim.csv`, a etapa nova de `run_all.py` e os testes novos de `tests/test_markov.py` (marcados com `[IA]` ... `[/IA]`).
+
+## Relatório
+
+### 19. Revisão e correções do relatório (Google Docs, seções 1, 2.1, 3.1 e 4.1)
+- **Ferramenta / Modelo:** Claude (Anthropic), Opus 5.5
+- **Data:** 2026-12-08
+- **Descrição do Uso:** Revisão, com o auxílio de inteligência artificial e com o objetivo de dar mais agilidade à produção do trabalho, do rascunho do relatório, conferindo cada número com `results/`, e aplicação das correções direto no documento: link do repositório e citação de Codeço et al. (2016) na Introdução; ajustes de redação na 2.1; título da Seção 3, rascunho e revisão da 3.1 (inclusão do parágrafo sobre o Canal 2, renumeração da Sesa como terceira fonte, citações, correções de digitação e de impessoalidade, numeração e fonte da Tabela 1) e rascunho da 3.2; na 4.1, correção das semanas por nível de Serra (308/129/39/98, conforme `results/tabelas/e1_auditoria.csv`), troca da frase que dava a conferência com a Sesa como feita pelo resultado real das conferências com o site e com o boletim (`results/tabelas/e1_conferencia_infodengue.csv` e `results/tabelas/e1_conferencia_sesa.csv`) e inserção da Tabela 2 (as 10 semanas conferidas).
+- **Validação:** Cada número alterado foi conferido nos arquivos de `results/` citados acima.
+- **Revisão manual (2026-12-08):** Texto revisado validado manualmente.
+- **Trechos afetados:** Seções 1, 2.1, 3.1, 3.2 e 4.1 do relatório (a identificar por página no Apêndice A).
+
+### 20. Apoio à redação das demais seções do relatório (Google Docs)
+- **Ferramenta / Modelo:** Claude (Anthropic), Opus 5.5
+- **Data:** 2026-12-08
+- **Descrição do Uso:** A IA foi usada como ferramenta de apoio, guiada pela dupla, para agilizar o desenvolvimento do programa e do relatório. As decisões do trabalho (escolha de Linhares, uso do Censo 2022, regras de tratamento, conferências com o portal do InfoDengue e com a Sesa-ES) foram tomadas pela dupla, que orientou cada etapa e responde por todo o conteúdo. A partir desses resultados e das orientações da dupla, a IA elaborou versões iniciais das seguintes partes do relatório, escritas direto no documento para revisão da dupla: Resumo e Abstract; Seções 2.2 a 2.7 (estimação, distribuição estacionária, permanência e cadeias absorventes, pontuações e testes, demonstrações das Proposições 1 a 5, métodos numéricos e Quadro 1, com as equações (3) a (14)); Seções 3.3 a 3.6; Seções 4.2 a 4.8 (Etapas 2 a 8, com as Tabelas 3 a 10 e as legendas das Figuras 1 a 7); Seções 5 (Discussão) e 6 (Conclusão); Referências; e Apêndices A (Quadro 2 e termo de responsabilidade), B (Quadro 3) e C. A IA também buscou e conferiu os endereços das reportagens citadas (SBT News, Revista Pesquisa Fapesp e TNH1).
+- **Validação:** Cada número do texto foi conferido nos arquivos de `results/tabelas/` citados em cada seção; os números calculados a partir desses arquivos (por exemplo, as médias de 2024 da Etapa 7 e o número de municípios sem nível 3) foram recalculados com `pandas`.
+- **Revisão manual (2026-12-08):** Texto, quadros, tabelas, equações e demonstrações validados manualmente.
+- **Trechos afetados:** As seções listadas acima (identificadas por página no Quadro 2 do Apêndice A; na versão em LaTeX, as páginas são preenchidas automaticamente).
+
+### 21. Conversão do relatório para LaTeX no modelo ifes8 (`relatorio/relatorio.tex`, `relatorio/referencias.bib`)
+- **Ferramenta / Modelo:** Claude (Anthropic), Opus 5.5
+- **Data:** 2026-12-08
+- **Descrição do Uso:** Conversão, com o auxílio de inteligência artificial e com o objetivo de dar mais agilidade à produção do trabalho, do relatório escrito no Google Docs para o modelo da classe ifes8 em LaTeX (`relatorio/relatorio.tex`), seguindo o exemplo da classe fornecido pela dupla. O texto do documento foi mantido; as equações que estavam como imagem foram reescritas em LaTeX; as tabelas foram refeitas no padrão IBGE e os quadros com bordas; as figuras passaram a ser lidas de `results/figuras/`; as referências foram passadas para BibTeX (`relatorio/referencias.bib`, estilo `abntex2cite` alf); e as páginas do Quadro 2 (Apêndice A) passaram a ser preenchidas automaticamente com `\pageref`. Também foi acrescentada ao Quadro 2 a linha 21, que declara esta conversão. A pedido da dupla, a IA também montou o projeto no Overleaf (texto, referências e figuras) e fez ajustes para a compilação caber no tempo do plano gratuito e para as tabelas caberem na margem: o pacote `microtype` foi desligado, as figuras enviadas ao Overleaf foram convertidas para PNG sem transparência (mesmo conteúdo) e as larguras de colunas foram ajustadas.
+- **Validação:** Verificação automática, sem compilar, de chaves e ambientes balanceados, rótulos e citações existentes, figuras presentes em `results/figuras/` e número de colunas das tabelas; comparação dos números do `.tex` com os do documento original. A compilação no Overleaf e a comparação do PDF com o documento original ficam a cargo da dupla.
+- **Revisão manual (2026-12-08):** Versão em LaTeX validada manualmente.
+- **Trechos afetados:** Todo o `relatorio/relatorio.tex` e o `relatorio/referencias.bib`.
+
+### 22. Enxugamento do relatório para o limite de 20 páginas textuais (`relatorio/relatorio.tex`)
+- **Ferramenta / Modelo:** Claude (Anthropic), Opus 5.5
+- **Data:** 2026-12-08
+- **Descrição do Uso:** A versão em LaTeX ficou com 32 páginas textuais (da Introdução à Conclusão), acima do limite de 15 a 20 do enunciado. A pedido da dupla, o texto foi enxugado com o auxílio de inteligência artificial, para agilizar o desenvolvimento do relatório: parágrafos foram condensados em todos os capítulos, seções curtas do Capítulo 3 foram unidas (fontes e congelamento; conferências e ferramentas), as estatísticas $G^2$ e BIC passaram a uma única equação e algumas figuras foram reduzidas. Foram mantidos as definições, as demonstrações das Proposições 1 a 5, as oito etapas com tabelas, figuras e verificações, a discussão com as fontes e todos os números. Para conferir as páginas sem depender do limite de compilação do Overleaf, o MiKTeX foi instalado no computador de um dos integrantes, fora do repositório.
+- **Validação:** Compilação local (pdflatex + bibtex) sem erros e sem referências indefinidas; a parte textual ocupa as páginas 7 a 26 (20 páginas). Os números do texto foram mantidos iguais aos da versão anterior.
+- **Revisão manual (2026-12-08):** Versão enxugada validada manualmente.
+- **Trechos afetados:** Capítulos 1 a 6 do `relatorio/relatorio.tex` (p. 7 a 26) e a linha 20 do Quadro 2 (referência às equações).
+
+### 23. README do repositório (`README.md`)
+- **Ferramenta / Modelo:** Claude (Anthropic), Opus 5.5
+- **Data:** 2026-12-08
+- **Descrição do Uso:** A pedido da dupla, o `README.md` foi escrito com o auxílio de inteligência artificial, para agilizar o desenvolvimento do trabalho, a partir da estrutura do repositório, do `run_all.py`, do `requirements.txt` e do relatório: objetivo, autores, estrutura das pastas, comandos de reprodução, dados congelados, etapas e saídas, fontes e uso de IA.
+- **Validação:** Cada afirmação foi conferida no código e nos arquivos (por exemplo, a conferência do SHA-256 em `src/etapa01.py` e a semente 2026); `python -m pytest` executado com 71 testes aprovados.
+- **Trechos afetados:** Todo o `README.md`.
