@@ -1,0 +1,1526 @@
+%%% Relatório do Trabalho Prático de Álgebra Linear -- Tema A (2026/2)
+%%% Classe ifes8 (Normas do Ifes, 8.ª ed., 2017), baseada no abnTeX2.
+%%% No Overleaf: abrir o modelo da classe ifes8, colar este arquivo no lugar do
+%%% arquivo principal, trocar o referencias.bib pelo deste repositório e enviar as
+%%% sete figuras de results/figuras/ para uma pasta chamada figuras/.
+\documentclass[times,english,brazil,oneside,section=TITLE]{ifes8}
+
+\usepackage[utf8]{inputenc}
+\usepackage{lastpage}
+\usepackage[alf,abnt-full-initials=yes]{abntex2cite}
+% \usepackage{microtype}
+\usepackage{morefloats}
+\usepackage{mathtools}
+\usepackage{amssymb}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{url}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{booktabs}
+
+%%% Figuras: pasta figuras/ (Overleaf) ou results/figuras/ (repositório)
+\graphicspath{{figuras/}{../results/figuras/}}
+
+\selectlanguage{brazil}
+
+%%% Ajuste do alinhamento das legendas de figuras, tabelas e quadros
+\captionstyle{\raggedright}
+\normalcaption
+
+%%% Numeração contínua de figuras, tabelas e quadros
+\counterwithout{figure}{chapter}
+\counterwithout{table}{chapter}
+\counterwithout{quadro}{chapter}
+
+%%% Colunas para tabelas
+\newcolumntype{Y}{>{\centering\arraybackslash}X}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+%%% Nomes de arquivos e pastas em fonte de máquina de escrever, sem os sinais
+%%% < > que o abnTeX2 coloca nos endereços
+\DeclareUrlCommand\arquivo{\def\UrlLeft{}\def\UrlRight{}\urlstyle{tt}}
+
+%%% Permite quebrar endereços longos também nos hifens
+\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\-}
+
+%%% Notação
+\newcommand{\um}{\mathbf{1}}
+\newcommand{\Ph}{\hat{P}}
+\newcommand{\norma}[1]{\lVert #1 \rVert}
+\newcommand{\modulo}[1]{\lvert #1 \rvert}
+
+%%% Campos que a dupla ainda precisa preencher
+\newcommand{\pendente}[1]{\colorbox{yellow}{#1}}
+
+%%% Endereço do boletim da Sesa-ES. Ele contém o caractere %, que dentro do
+%%% arquivo de referências (.bbl) seria lido como comentário. Por isso o
+%%% endereço é guardado aqui, com % e _ tratados como caracteres comuns, e
+%%% usado no campo note do referencias.bib.
+\begingroup
+\catcode`\%=12
+\catcode`\_=12
+\gdef\urlboletimsesa{\url{https://saude.es.gov.br/media/Regionais%20de%20Sa%C3%BAde/Metropolitana/Boletim%20Arboviroses%20n52%20-%202023%20-%20SRSV_SE%2052.pdf}}
+\endgroup
+
+\titulo{Cadeias de Markov e os níveis de alerta de dengue no Espírito Santo:
+  o que uma matriz de transição permite afirmar}
+
+\autor{Danilo Sian Pimenta \\ Rafael Almeida Deps Caldeira}
+
+\orientador[Professor:]{Prof. Fidelis Zanetti de Castro}
+
+\instituicao{Instituto Federal do Espírito Santo}
+
+\curso{Bacharelado em Sistemas de Informação}
+
+\data{2026}
+
+\local{Serra}
+
+\preambulo{Trabalho prático (Tema A) apresentado à disciplina de Álgebra Linear
+  do curso de Bacharelado em Sistemas de Informação do Instituto Federal do
+  Espírito Santo, Campus Serra, como requisito parcial de avaliação.}
+
+\tipotrabalho{Trabalho prático}
+
+
+\begin{document}
+
+\imprimircapa
+\addtocounter{page}{-1}
+
+\imprimirfolhaderosto*
+
+
+%%% ====================================================================
+%%% Resumo
+\begin{resumo}
+  \label{pg:resumo}
+  Este trabalho investiga quanto da dinâmica semanal dos níveis de alerta de
+  dengue do sistema InfoDengue no Espírito Santo pode ser descrito por uma
+  cadeia de Markov homogênea de primeira ordem com quatro estados. As séries de
+  2015 a 2025 dos 78 municípios foram baixadas da API do InfoDengue, congeladas
+  com resumos SHA-256 e conferidas com o portal do sistema e com um boletim da
+  Secretaria de Estado da Saúde. Para Serra, Linhares e o agregado estadual,
+  estimaram-se as matrizes de transição por máxima verossimilhança e
+  calcularam-se a distribuição estacionária, o espectro e a meia-vida, os tempos
+  de permanência e de primeira passagem e as probabilidades de absorção, sempre
+  por dois caminhos numéricos independentes. No longo prazo, Serra passa 17\% das
+  semanas em alerta vermelho e Linhares 41\%; a influência do estado atual cai
+  pela metade em 5,4 e 7,1 semanas, respectivamente; e, quando o amarelo acende,
+  o vermelho vem antes da volta ao verde com probabilidade 0,36 em Serra e 0,63
+  em Linhares, valores compatíveis com os episódios observados. Na validação
+  fora da amostra (2023--2025), a cadeia superou a persistência e a
+  climatologia nas pontuações de Brier e logarítmica, mas não antecipou a
+  epidemia de 2024 a partir do verde. Os testes finais rejeitaram a
+  homogeneidade sazonal ($G^2 = 180{,}1$, com 11 graus de liberdade), indicaram
+  memória além de uma semana e mostraram grande heterogeneidade entre
+  municípios. Conclui-se que a matriz é útil para descrever a ocupação de longo
+  prazo e probabilidades médias de escalada, mas não substitui modelos sazonais
+  nem a análise dos casos.
+
+  \textbf{Palavras-chave}: Cadeias de Markov. Distribuição estacionária.
+  Autovalores. Dengue. InfoDengue.
+\end{resumo}
+
+%%% Abstract
+\begin{resumo}[Abstract]
+  \begin{otherlanguage}{english}
+    This work investigates how much of the weekly dynamics of the dengue alert
+    levels issued by the InfoDengue system in Espírito Santo, Brazil, can be
+    described by a first-order homogeneous Markov chain with four states. The
+    2015--2025 series of the 78 municipalities were downloaded from the
+    InfoDengue API, frozen with SHA-256 digests and checked against the system
+    website and a state health department bulletin. For Serra, Linhares and the
+    state aggregate, transition matrices were estimated by maximum likelihood,
+    and the stationary distribution, the spectrum and half-life, sojourn and
+    first-passage times and absorption probabilities were computed, always
+    through two independent numerical routes. In the long run, Serra spends 17\%
+    of the weeks in red alert and Linhares 41\%; the influence of the current
+    state halves in 5.4 and 7.1 weeks, respectively; and, once yellow is
+    reached, red comes before a return to green with probability 0.36 in Serra
+    and 0.63 in Linhares, values consistent with the observed episodes. In
+    out-of-sample validation (2023--2025), the chain outperformed persistence
+    and climatology in the Brier and logarithmic scores, but did not anticipate
+    the 2024 epidemic from green. The final tests rejected seasonal homogeneity
+    ($G^2 = 180.1$, with 11 degrees of freedom), indicated memory beyond one
+    week and revealed strong heterogeneity among municipalities. The matrix is
+    therefore useful to describe long-run occupation and average escalation
+    probabilities, but it does not replace seasonal models or the analysis of
+    case data.
+
+    \textbf{Keywords}: Markov chains. Stationary distribution. Eigenvalues.
+    Dengue. InfoDengue.
+    \label{pg:abstract}
+  \end{otherlanguage}
+\end{resumo}
+
+
+%%% Listas de figuras, tabelas e quadros
+\renewcommand{\listfigurename}{Lista de figuras}
+\pdfbookmark[0]{\listfigurename}{lof}
+\listoffigures*
+\cleardoublepage
+
+\pdfbookmark[0]{\listtablename}{lot}
+\listoftables*
+\cleardoublepage
+
+\pdfbookmark[0]{\listadequadrosname}{loq}
+\listadequadros*
+\cleardoublepage
+
+%%% Sumário
+\imprimirsumario
+\cleardoublepage
+
+
+%%% ====================================================================
+%%% Parte textual
+\textual
+
+\setlength{\afterchapskip}{0\baselineskip}
+
+
+%%% --------------------------------------------------------------------
+\chapter{Introdução}
+\label{cap:introducao}
+
+A dengue segue como um dos principais problemas de saúde pública no Brasil,
+com forte sazonalidade e grande variação entre municípios. Em 2024, o país
+viveu a maior epidemia de sua história, com cerca de 6,6 milhões de casos
+prováveis e mais de 6 mil óbitos confirmados \cite{stucaluc2024}. Em novembro
+de 2025, a Anvisa aprovou a vacina de dose única Butantan-DV para pessoas de 12
+a 59 anos, com eficácia global de 74,7\% contra dengue sintomática
+\cite{fapesp2025}, a ser oferecida pelo SUS a partir de 2026 \cite{tnh12025}.
+
+Para apoiar a vigilância, o sistema InfoDengue, da Fiocruz e da FGV, classifica
+semanalmente cada município em quatro níveis de alerta: 1 (verde), 2 (amarelo),
+3 (laranja) e 4 (vermelho). O nível resulta de regras que combinam clima,
+incidência e número reprodutivo efetivo; é a saída de um modelo, e não uma
+contagem de casos \cite{codeco2016}. Sob a ótica da Álgebra Linear, a sucessão
+desses níveis pode ser modelada como uma cadeia de Markov homogênea sobre
+$S = \{1, 2, 3, 4\}$, que resume milhares de semanas em uma matriz de transição
+$4 \times 4$. A questão central deste trabalho é: quanto da dinâmica semanal dos
+alertas de dengue no Espírito Santo essa matriz consegue descrever, e o que ela
+permite e não permite afirmar para orientar decisões de saúde pública?
+
+O objetivo é modelar, analisar espectralmente e testar criticamente essa
+dinâmica nos municípios capixabas entre 2015 e 2025. Para isso, as séries dos 78
+municípios foram auditadas, conferidas e congeladas; as matrizes de Serra, de
+Linhares e do agregado estadual foram estimadas; e foram calculados a
+distribuição estacionária, a meia-vida, os tempos de permanência e de primeira
+passagem e as probabilidades de absorção, com validação fora da amostra
+(2023--2025) e testes de homogeneidade temporal, de ordem e entre municípios. O
+código, os dados congelados e os testes estão no repositório
+\url{https://github.com/DaniloPimenta10/Trabalho-AL}, na tag
+\emph{entrega-final}.
+
+
+%%% --------------------------------------------------------------------
+\chapter{Fundamentação teórica}
+\label{cap:fundamentacao}
+
+
+\section{Cadeias de Markov em tempo discreto}
+\label{sec:cadeias}
+
+Um processo $\{X_t\}_{t \geq 0}$ sobre o espaço finito $S = \{1, 2, 3, 4\}$ é
+uma cadeia de Markov de primeira ordem quando o futuro depende apenas do
+presente:
+\begin{equation}
+  \label{eq:markov}
+  \Pr(X_{t+1} = j \mid X_t = i, X_{t-1} = i_{t-1}, \dots, X_0 = i_0)
+  = \Pr(X_{t+1} = j \mid X_t = i).
+\end{equation}
+A cadeia é homogênea quando essas probabilidades não mudam com $t$, o que
+permite escrever $p_{ij} = \Pr(X_{t+1} = j \mid X_t = i)$. A matriz
+$P = (p_{ij})$ é estocástica por linhas: $p_{ij} \geq 0$ e
+$\sum_{j} p_{ij} = 1$, isto é, $P\um = \um$, com $\um = [1, 1, 1, 1]^{T}$. Se o
+vetor-linha $\pi^{(t)}$ é a distribuição na semana $t$, a da semana seguinte é
+\begin{equation}
+  \label{eq:evolucao}
+  \pi^{(t+1)} = \pi^{(t)} P, \qquad
+  \pi^{(t+1)}_j = \sum_{i=1}^{4} \pi^{(t)}_i \, p_{ij}.
+\end{equation}
+
+
+\section{Estimação da matriz de transição}
+\label{sec:estimacao}
+
+Para uma trajetória observada, a log-verossimilhança é
+$\ell(P) = \sum_i \sum_j n_{ij} \ln p_{ij}$, em que $n_{ij}$ conta as transições
+de $i$ para $j$. Maximizando $\ell$ com as restrições $\sum_j p_{ij} = 1$, com um
+multiplicador de Lagrange $\mu_i$ por linha, obtém-se $n_{ij}/p_{ij} = \mu_i$ e,
+pela restrição, $\mu_i = n_i = \sum_j n_{ij}$. Como os destinos das $n_i$ saídas
+de $i$ seguem uma multinomial, o estimador de máxima verossimilhança
+\cite{anderson1957} e seu erro-padrão aproximado são
+\begin{equation}
+  \label{eq:mle}
+  \hat{p}_{ij} = \frac{n_{ij}}{n_i}, \qquad
+  \mathrm{EP}(\hat{p}_{ij}) = \sqrt{\frac{\hat{p}_{ij}(1 - \hat{p}_{ij})}{n_i}}.
+\end{equation}
+A suavização de Laplace usa
+$\hat{p}_{ij}(\alpha) = (n_{ij} + \alpha)/(n_i + 4\alpha)$, com
+$\alpha = 0{,}5$, o que equivale a somar $\alpha$ observações fictícias a cada
+célula. O efeito só é grande em linhas com poucas observações e, se o zero for
+estrutural (transição impossível pelas regras), a suavização cria uma
+probabilidade que não existe.
+
+
+\section{Distribuição estacionária e convergência}
+\label{sec:estacionaria}
+
+Uma distribuição estacionária é um vetor-linha $\pi \geq 0$ tal que
+\begin{equation}
+  \label{eq:estacionaria}
+  \pi P = \pi, \qquad \pi\um = 1.
+\end{equation}
+Transpondo, $(P^{T} - I)\pi^{T} = 0$ é um sistema homogêneo singular; se a
+cadeia é irredutível, o posto de $P^{T} - I$ é 3 e, trocando uma equação pela
+normalização, a solução é única. Equivalentemente, $\pi^{T}$ é autovetor de
+$P^{T}$ associado ao autovalor 1 \cite{anton2012}. Uma matriz não negativa é
+primitiva se $P^{k} > 0$ para algum $k$ (para matrizes estocásticas, equivale a
+ser irredutível e aperiódica), e pelo limite de Wielandt basta testar
+$k \leq (n - 1)^2 + 1 = 10$ para $n = 4$. Pelo teorema de Perron--Frobenius, se
+$P$ é primitiva, o autovalor 1 é simples, os demais têm módulo menor que 1,
+$\pi$ é única e positiva e $\pi^{(0)}P^{t} \to \pi$ para qualquer $\pi^{(0)}$
+\cite{levin2017}. Como a distância a $\pi$ decai como $\modulo{\lambda_2}^{t}$
+(Proposição 3), define-se a meia-vida, número de semanas para essa distância
+cair pela metade:
+\begin{equation}
+  \label{eq:meiavida}
+  n_{1/2} = \frac{\ln(1/2)}{\ln\modulo{\lambda_2}}.
+\end{equation}
+Quando $P^{n}$ é calculada pela diagonalização $P = V\Lambda V^{-1}$, a
+sensibilidade a arredondamentos é medida por
+$\kappa_1(V) = \norma{V}_1\norma{V^{-1}}_1$, em que $\norma{\cdot}_1$ é a maior
+soma absoluta das colunas \cite{strang2023}.
+
+
+\section{Permanência, primeira passagem e cadeias absorventes}
+\label{sec:permanencia}
+
+Como a cada semana a cadeia fica em $i$ com probabilidade $p_{ii}$, o número de
+semanas seguidas em $i$ é geométrico, com média $1/(1 - p_{ii})$. O tempo médio
+de primeira passagem $m_{ij}$ (de retorno, se $i = j$) satisfaz a equação de
+primeiro passo (Proposição 5)
+\begin{equation}
+  \label{eq:primeiropasso}
+  m_{ij} = 1 + \sum_{k \neq j} p_{ik}\, m_{kj},
+\end{equation}
+um sistema $3 \times 3$ para cada destino $j$. Alternativamente, com
+$Z = (I - P + \um\pi)^{-1}$, tem-se $m_{ij} = (z_{jj} - z_{ij})/\pi_j$ para
+$i \neq j$ e $m_{jj} = 1/\pi_j$, a fórmula de Kac \cite{kemeny1960,grinstead1997}.
+
+Se alguns estados se tornam absorventes, ordenam-se os transientes primeiro e
+escreve-se $P = \left[\begin{smallmatrix} Q & R \\ 0 & I
+\end{smallmatrix}\right]$. A matriz fundamental
+\begin{equation}
+  \label{eq:fundamental}
+  N = (I - Q)^{-1} = \sum_{k \geq 0} Q^{k}
+\end{equation}
+dá em $N_{ij}$ o número esperado de visitas ao transiente $j$ partindo de $i$,
+pois $(Q^{k})_{ij}$ é a probabilidade de estar em $j$ no passo $k$ sem ter sido
+absorvido. Daí, o tempo médio até a absorção é $t = N\um$; condicionando no
+primeiro passo, $s = E[T^2]$ satisfaz $(I - Q)s = 2t - \um$, de onde
+$\mathrm{Var}(T) = (2N - I)t - t \circ t$, com $\circ$ o produto entrada a
+entrada. As probabilidades de absorção, cujas linhas somam 1, são
+\cite{kemeny1960}
+\begin{equation}
+  \label{eq:absorcao}
+  B = NR.
+\end{equation}
+
+
+\section{Avaliação de previsões e testes de hipóteses}
+\label{sec:previsoes}
+
+Uma previsão $p_t$, vetor de 4 entradas, do nível $X_{t+h}$ é avaliada pelas
+pontuações de Brier \cite{brier1950} e logarítmica, menores quando melhores,
+\begin{equation}
+  \label{eq:pontuacoes}
+  \mathrm{BS} = \frac{1}{T}\sum_t \norma{p_t - e_{X_{t+h}}}_2^2, \qquad
+  \mathrm{LS} = -\frac{1}{T}\sum_t \ln p_t(X_{t+h}),
+\end{equation}
+com $e_k$ o vetor canônico e piso de $10^{-6}$ para probabilidades nulas. A
+igualdade das matrizes de dois subperíodos $s \in \{A, B\}$ é testada pela razão
+de verossimilhança $G^2$, aproximadamente qui-quadrado sob a hipótese nula
+\cite{anderson1957}, e modelos com $k$ parâmetros livres ajustados a $n$
+observações são comparados pelo BIC, escolhendo-se o menor:
+\begin{equation}
+  \label{eq:g2}
+  G^2 = 2 \sum_s \sum_i \sum_j n^{s}_{ij}
+  \ln\frac{\hat{p}^{s}_{ij}}{\hat{p}_{ij}}, \qquad
+  \mathrm{BIC} = -2\ell + k \ln n.
+\end{equation}
+
+
+\section{Proposições demonstradas}
+\label{sec:proposicoes}
+
+\textbf{Proposição 1.} Se $P$ e $Q$ são estocásticas de mesma ordem, $PQ$ é
+estocástica; em particular, $P^{n}$ é estocástica para todo $n \geq 1$.
+
+\textit{Demonstração.} $(PQ)_{ij} = \sum_k p_{ik}q_{kj} \geq 0$, por ser soma
+de produtos não negativos, e $(PQ)\um = P(Q\um) = P\um = \um$. Por indução, se
+$P^{n-1}$ é estocástica, $P^{n} = P^{n-1}P$ também é. $\blacksquare$
+
+\textbf{Proposição 2.} Se $P$ é estocástica, 1 é autovalor de $P$ e todo
+autovalor satisfaz $\modulo{\lambda} \leq 1$.
+
+\textit{Demonstração.} $P\um = \um$ mostra que 1 é autovalor. Se
+$Pv = \lambda v$ com $v \neq 0$, então
+$\modulo{\lambda}\,\norma{v}_\infty = \norma{Pv}_\infty \leq
+\norma{P}_\infty\norma{v}_\infty = \norma{v}_\infty$, pois
+$\norma{P}_\infty = \max_i \sum_j \modulo{p_{ij}} = 1$; logo
+$\modulo{\lambda} \leq 1$. Como $P$ e $P^{T}$ têm o mesmo polinômio
+característico, o mesmo vale para os autovalores à esquerda. $\blacksquare$
+
+\textbf{Proposição 3.} Se $P = V\Lambda V^{-1}$, com $\lambda_1 = 1$ simples,
+$\pi P = \pi$ e $\pi\um = 1$, então
+$\pi^{(0)}P^{t} - \pi = \sum_{k \geq 2} c_k \lambda_k^{t} v_k^{T}$ para toda
+distribuição $\pi^{(0)}$.
+
+\textit{Demonstração.} $P^{t} = V\Lambda^{t}V^{-1} = \sum_k \lambda_k^{t} u_k
+v_k^{T}$, com $u_k$ as colunas de $V$ (autovetores à direita) e $v_k^{T}$ as
+linhas de $V^{-1}$ (autovetores à esquerda); logo
+$\pi^{(0)}P^{t} = \sum_k c_k\lambda_k^{t}v_k^{T}$, com $c_k = \pi^{(0)}u_k$.
+Como $\lambda_1 = 1$ é simples e $v_1^{T}u_1 = 1$, pode-se tomar $u_1 = \um$ e
+$v_1^{T} = \pi$; então $c_1 = \pi^{(0)}\um = 1$ e o termo $k = 1$ é $\pi$.
+$\blacksquare$ Assim,
+$\norma{\pi^{(0)}P^{t} - \pi} \leq \bigl(\sum_{k \geq 2}
+\modulo{c_k}\,\norma{v_k}\bigr)\modulo{\lambda_2}^{t}$, o que justifica a
+meia-vida \eqref{eq:meiavida}.
+
+\textbf{Proposição 4.} Se $\norma{Q^{m}}_\infty < 1$ para algum $m \geq 1$,
+então $I - Q$ é invertível e $(I - Q)^{-1} = \sum_{k \geq 0} Q^{k}$.
+
+\textit{Demonstração.} Vale $(I - Q)(I + Q + \cdots + Q^{K}) = I - Q^{K+1}$. Com
+$k = qm + r$, $0 \leq r < m$, tem-se $\norma{Q^{k}}_\infty \leq
+\norma{Q^{m}}_\infty^{q} \max_{0 \leq r < m}\norma{Q^{r}}_\infty \to 0$, e
+agrupando a série em blocos de $m$ termos, cada bloco tem norma no máximo
+$m \max_r \norma{Q^{r}}_\infty \norma{Q^{m}}_\infty^{q}$, termo de uma série
+geométrica convergente. Logo $S = \sum_k Q^{k}$ converge e, passando ao limite,
+$(I - Q)S = I$, isto é, $S = (I - Q)^{-1}$. $\blacksquare$
+
+\textbf{Proposição 5.} Numa cadeia homogênea, irredutível e finita, os tempos
+médios de primeira passagem satisfazem \eqref{eq:primeiropasso}, e
+$m_{jj} = 1/\pi_j$.
+
+\textit{Demonstração.} Condicionando no primeiro passo: com probabilidade
+$p_{ij}$ chega-se a $j$ em um passo; com probabilidade $p_{ik}$, $k \neq j$,
+gasta-se um passo e, pela propriedade de Markov e pela homogeneidade, o tempo
+restante tem a distribuição de $T_{kj}$. Logo
+$m_{ij} = p_{ij} + \sum_{k \neq j} p_{ik}(1 + m_{kj})
+= 1 + \sum_{k \neq j} p_{ik}m_{kj}$. Multiplicando por $\pi_i$, somando em $i$
+e usando $\pi P = \pi$, obtém-se
+$\sum_i \pi_i m_{ij} = 1 + \sum_{k \neq j}\pi_k m_{kj}$; cancelando os termos
+com $k \neq j$, resta $\pi_j m_{jj} = 1$. $\blacksquare$
+
+
+\section{Métodos numéricos}
+\label{sec:metodos}
+
+Alguns métodos foram escritos explicitamente no código. O método das potências
+itera $\pi^{(k+1)} = \pi^{(k)}P$ até $\norma{\pi^{(k+1)} - \pi^{(k)}}_1 <
+10^{-12}$. A potência $P^{52}$ é calculada por quadrados sucessivos: como
+$52 = 110100_2$, calculam-se $P^2, P^4, \dots, P^{32}$ e multiplicam-se as
+potências dos algarismos iguais a 1, com 7 multiplicações em vez de 51. A série
+de Neumann é avaliada pelas somas parciais $S_K = \sum_{k=0}^{K} Q^{k}$, e as
+contagens de transições, triplas e episódios também são laços explícitos. Os
+demais cálculos usam as rotinas do Quadro~\ref{qdr:rotinas}.
+
+\begin{quadro}[htbp]
+  \SingleSpacing
+  \caption{Rotinas de bibliotecas e métodos numéricos correspondentes}
+  \label{qdr:rotinas}
+  \scriptsize
+  \begin{tabularx}{\textwidth}{|P{3.2cm}|L|L|}
+    \hline
+    \textbf{Rotina} & \textbf{Onde é usada} & \textbf{Método numérico} \\
+    \hline
+    \arquivo{numpy.linalg.solve} & $\pi$ por sistema (Etapa 3); $M$ por sistemas
+    $3 \times 3$ (Etapa 5); $t$ e $B$ sem inversa (Etapa 6) & Fatoração LU com
+    pivotamento parcial (LAPACK \texttt{gesv}) e substituições progressiva e
+    regressiva \\
+    \hline
+    \arquivo{numpy.linalg.eig} e \arquivo{eigvals} & $\pi$ como autovetor de
+    $P^{T}$ (Etapa 3); espectro e diagonalização (Etapa 4) & LAPACK
+    \texttt{geev}: redução a Hessenberg por Householder e algoritmo QR com
+    deslocamentos até a forma de Schur \\
+    \hline
+    \arquivo{numpy.linalg.inv} & $Z$ (Etapa 5); $N$ (Etapa 6); $V^{-1}$
+    (Etapa 4) & Fatoração LU e resolução para as colunas da identidade \\
+    \hline
+    \arquivo{numpy.linalg.det} & Conferência do produto dos autovalores (Etapa
+    4) & LU; sinal da permutação $\times$ produto da diagonal de $U$ \\
+    \hline
+    \arquivo{numpy.linalg.norm} & Critérios de parada, $\kappa_1(V)$ e
+    $\norma{Q^{m}}_\infty$ & Maior soma absoluta das colunas (norma 1) ou das
+    linhas (norma $\infty$) \\
+    \hline
+    \arquivo{scipy.stats.chi2_contingency} e \arquivo{chi2} & Segunda
+    implementação do $G^2$; quantil e $p$-valor (Etapa 8) & Teste G em tabelas
+    período $\times$ destino; distribuição qui-quadrado \\
+    \hline
+  \end{tabularx}
+  \fonte{Elaborado pelos autores.}
+\end{quadro}
+\label{fim:fundamentacao}
+
+
+%%% --------------------------------------------------------------------
+\chapter{Dados e método}
+\label{cap:metodo}
+
+
+\section{Fontes e congelamento dos dados}
+\label{sec:fontes}
+\label{sec:congelamento}
+
+As séries analisadas vêm da API pública do InfoDengue
+\cite{infodengue2026api}, que fornece, por município, um CSV semanal com casos,
+incidência, número reprodutivo, clima, versão do modelo e o nível de alerta
+(coluna \texttt{nivel}, de 1 a 4). Duas outras fontes serviram só para
+conferência: os relatórios municipais do portal do InfoDengue
+\cite{infodengue2026alerta}, para comparar o nível exibido com o baixado, e os
+boletins de arboviroses da Sesa-ES \cite{es2026boletins}, para comparar a ordem
+de grandeza dos casos anuais; desde janeiro de 2026 a Sesa-ES divulga os dados
+só em painel interativo, mas os boletins antigos seguem disponíveis
+\cite{es2026noticia}. A população vem do Censo 2022 do IBGE, tabela 4709
+\cite{ibge2023}, usada só na Etapa 8.
+
+Como o InfoDengue revisa semanas passadas, os dados foram baixados uma única
+vez, em 18 de novembro de 2026, pelo script \arquivo{src/download.py}: para cada
+um dos 78 municípios, a série de dengue da SE 201501 à SE 202553 (574 semanas)
+foi salva sem edição em \arquivo{data/raw/}. O arquivo
+\arquivo{data/MANIFEST.txt} registra data, URL, número de linhas e o resumo
+SHA-256 de cada arquivo, uma sequência de 64 caracteres que muda com qualquer
+alteração; a Etapa 1 recalcula e confere esses resumos a cada execução. A
+população seguiu o mesmo procedimento (\arquivo{src/download_populacao.py}, em
+5 de dezembro de 2026, com manifesto próprio), e preferiu-se o Censo 2022 à
+coluna \texttt{pop} do InfoDengue, que traz estimativas de outra data. O
+\arquivo{run_all.py} usa só essas cópias congeladas, sem acessar a internet,
+de modo que quem clonar o repositório obtém exatamente os resultados deste
+relatório.
+\label{fim:congelamento}
+
+
+\section{Tratamento dos dados e municípios analisados}
+\label{sec:tratamento}
+
+O estado na semana $t$ é $X_t \in S$, lido da coluna \texttt{nivel}. Os
+registros são ordenados pela semana epidemiológica (SE), e uma transição válida
+é um par $(X_t, X_{t+1})$ de semanas cujas datas de início
+(\arquivo{data_iniSE}) diferem em exatamente 7 dias, ambas com nível; assim,
+nenhuma transição atravessa lacunas e a virada de ano, inclusive com SE 53, é
+tratada automaticamente. As transições formam a matriz de contagens
+$C = (n_{ij})$; a do agregado estadual (ES) é a soma das 78 matrizes
+municipais, o que supõe uma dinâmica comum, hipótese examinada na Etapa 8. Na
+Etapa 7, a matriz é estimada só com 2015--2022, e 2023--2025 fica para
+avaliação. Toda aleatoriedade usa \arquivo{numpy.random.default_rng(2026)}.
+
+O município comum a todas as equipes é a Serra (3205002), sede do campus, com
+520.653 habitantes \cite{ibge2023}. A dupla escolheu Linhares (3203205), com
+166.786 habitantes, no norte do estado: é o segundo mais populoso fora da Região
+Metropolitana, está em outra região de saúde e é, entre os 78, o que passou mais
+semanas em nível 3 ou 4 (249 de 574). Linhares atende ao critério do enunciado
+(ao menos 5 semanas em cada nível e 400 transições válidas), com no mínimo 14
+semanas por nível e 573 transições.
+
+
+\section{Conferências e ferramentas}
+\label{sec:conferencia}
+\label{sec:ambiente}
+
+Na conferência com o portal, 10 semanas sorteadas, as mesmas para Serra e
+Linhares, tiveram o nível lido nas páginas municipais em 5 de dezembro de 2026
+(relatório de 28 de novembro) e anotado em
+\arquivo{data/conferencia/niveis_site.csv}; a leitura dos gráficos teve auxílio
+de inteligência artificial e foi conferida pela dupla
+(Apêndice~\ref{ap:ia}). Na conferência com a Sesa-ES, os casos de Serra em 2023
+na API foram comparados com o Boletim de Arboviroses nº 52/2023 da Regional
+Metropolitana \cite{es2024boletim}, que cobre as SE 1 a 52, anotado em
+\arquivo{data/conferencia/sesa_boletim.csv}; como pede o enunciado, o objetivo é
+verificar a ordem de grandeza, e não forçar a coincidência. As duas comparações
+são geradas por \arquivo{src/conferencia_e1.py}.
+
+O processamento usou Python 3.12.3, com numpy 2.5.5, pandas 3.1.2, matplotlib
+3.11.2, scipy 1.18.1, requests 2.34.2 e pytest 9.2.0
+(\arquivo{requirements.txt}). O comando \texttt{python run\_all.py} regenera
+todas as tabelas e figuras em cerca de 3,5 minutos, e \texttt{python -m pytest}
+executa 71 testes, que conferem os valores de referência do enunciado e a
+concordância entre os métodos; o Apêndice~\ref{ap:comandos} liga cada comando
+aos arquivos gerados.
+\label{fim:metodo}
+
+
+%%% --------------------------------------------------------------------
+\chapter{Resultados}
+\label{cap:resultados}
+
+
+\section{Etapa 1 --- Auditoria de dados e análise exploratória}
+\label{sec:etapa1}
+
+O script \arquivo{src/etapa01.py} ordena e deduplica os registros de cada
+município e conta semanas observadas e esperadas, lacunas, semanas por nível,
+versões do modelo e transições válidas
+(\arquivo{results/tabelas/e1_auditoria.csv}). Os 78 arquivos tiveram o SHA-256
+confirmado e têm 574 semanas observadas e esperadas, nenhuma duplicata, nenhuma
+lacuna e 573 transições válidas cada, 44.694 no agregado. Serra teve 308, 129,
+39 e 98 semanas nos níveis 1 a 4, ou 137 em nível $\geq 3$
+(Figura~\ref{fig:serra-niveis}), e Linhares 204, 121, 14 e 235, ou 249 em nível
+$\geq 3$, o maior valor do estado (Figura~\ref{fig:heatmap-nivel3}). As
+verificações automáticas confirmam que a soma das semanas por nível é o total
+observado e que nenhuma transição atravessa lacunas.
+
+\begin{figure}[htbp]
+  \centering
+  \caption{Sequência semanal dos níveis de alerta de dengue em Serra,
+    2015--2025}
+  \label{fig:serra-niveis}
+  \includegraphics[width=0.8\textwidth]{e1_serra_niveis.png}
+  \fonte{Elaborada pelos autores a partir de dados do InfoDengue.}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \caption{Fração anual de semanas em nível de alerta 3 ou 4 por município do
+    Espírito Santo, 2015--2025}
+  \label{fig:heatmap-nivel3}
+  \includegraphics[width=0.42\textwidth]{e1_heatmap_nivel3.png}
+  \fonte{Elaborada pelos autores a partir de dados do InfoDengue.}
+\end{figure}
+
+Na conferência com o portal \cite{infodengue2026alerta}, as 20 comparações (10
+semanas em cada município) mostraram o mesmo nível da cópia congelada
+(Tabela~\ref{tab:conferencia}). No confronto com o boletim de 2023 da Sesa-ES
+\cite{es2024boletim}, a API registra 25.936 casos notificados em Serra, contra
+26.886 no boletim (razão 0,965); comparando os casos prováveis da API (25.381)
+com as notificações não descartadas do boletim (26.441), a razão é 0,960. A
+diferença de cerca de 4\% é compatível com as datas de extração (janeiro de
+2024 e novembro de 2026) e com definições distintas entre os sistemas, o que
+mostra por que é preciso citar a data e a fonte de cada número. Por fim, o
+``nível de alerta'' não é uma grandeza medida, mas uma variável construída por
+regras que combinam incidência, clima e $R_t$, e a série mistura versões do
+modelo (\arquivo{versao_modelo}); mudanças nos limiares podem introduzir não
+estacionariedade, examinada nas etapas seguintes.
+
+\begin{table}[htbp]
+  \SingleSpacing
+  \caption{Conferência do nível de alerta em 10 semanas sorteadas: relatório do
+    InfoDengue = cópia congelada da API}
+  \label{tab:conferencia}
+  \scriptsize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabularx}{\textwidth}{lYYYYYYYYYY}
+    \toprule
+    \textbf{SE} & 201515 & 201546 & 201650 & 201848 & 201852 & 201904 & 202007 &
+    202151 & 202204 & 202413 \\
+    \midrule
+    Início & 12/04/15 & 15/11/15 & 11/12/16 & 25/11/18 & 23/12/18 & 20/01/19 &
+    09/02/20 & 19/12/21 & 23/01/22 & 24/03/24 \\
+    Serra & 2 = 2 & 3 = 3 & 2 = 2 & 2 = 2 & 3 = 3 & 4 = 4 & 4 = 4 & 1 = 1 &
+    2 = 2 & 4 = 4 \\
+    Linhares & 4 = 4 & 4 = 4 & 2 = 2 & 2 = 2 & 4 = 4 & 4 = 4 & 4 = 4 & 1 = 1 &
+    2 = 2 & 4 = 4 \\
+    Versão & 2023-08-20 & 2023-08-20 & 2023-08-20 & 2023-08-20 & 2023-08-20 &
+    2023-08-20 & 2023-08-20 & 2023-11-23 & 2023-11-23 & 2025-04-01 \\
+    \bottomrule
+  \end{tabularx}
+  \fonte{Elaborada pelos autores a partir de dados do InfoDengue.}
+\end{table}
+\label{fim:etapa1}
+
+
+\section{Etapa 2 --- Estimação da matriz de transição e incerteza}
+\label{sec:etapa2}
+
+O script \arquivo{src/etapa02.py} acumula as contagens $n_{ij}$, calcula $\Ph$ e
+os erros-padrão por \eqref{eq:mle} e a matriz suavizada com $\alpha = 0{,}5$, e
+compara $\pi$ e $\pi(\alpha)$ (Tabela~\ref{tab:matrizes}; arquivos
+\arquivo{results/tabelas/e2_*.csv}). Nas três matrizes, $\Ph \geq 0$ e
+$\Ph\um = \um$ com tolerância $10^{-12}$, e a soma de $C$ é igual ao número de
+transições válidas (573, 573 e 44.694). A Figura~\ref{fig:heatmap-serra} mostra
+a matriz de Serra como mapa de calor.
+
+\begin{table}[htbp]
+  \SingleSpacing
+  \caption{Matrizes de transição estimadas $\Ph$ (linha: nível na semana $t$;
+    coluna: nível na semana $t + 1$), com erros-padrão entre parênteses}
+  \label{tab:matrizes}
+  \scriptsize
+  \begin{tabularx}{\textwidth}{lcYYYY}
+    \toprule
+    \textbf{Matriz} & \textbf{De \textbackslash{} para} & \textbf{1} &
+    \textbf{2} & \textbf{3} & \textbf{4} \\
+    \midrule
+    Serra & 1 & 0,944805 (0,0130) & 0,042208 (0,0115) & 0,009740 (0,0056) &
+    0,003247 (0,0032) \\
+          & 2 & 0,070312 (0,0226) & 0,851562 (0,0314) & 0,070312 (0,0226) &
+    0,007812 (0,0078) \\
+          & 3 & 0,025641 (0,0253) & 0,128205 (0,0535) & 0,692308 (0,0739) &
+    0,153846 (0,0578) \\
+          & 4 & 0,071429 (0,0260) & 0,010204 (0,0102) & 0 (0) &
+    0,918367 (0,0277) \\
+    \addlinespace
+    Linhares & 1 & 0,926471 (0,0183) & 0,053922 (0,0158) & 0,009804 (0,0069) &
+    0,009804 (0,0069) \\
+          & 2 & 0,050000 (0,0199) & 0,808333 (0,0359) & 0,041667 (0,0182) &
+    0,100000 (0,0274) \\
+          & 3 & 0,142857 (0,0935) & 0,285714 (0,1207) & 0,500000 (0,1336) &
+    0,071429 (0,0688) \\
+          & 4 & 0,029787 (0,0111) & 0,034043 (0,0118) & 0 (0) &
+    0,936170 (0,0159) \\
+    \addlinespace
+    ES & 1 & 0,967374 (0,0010) & 0,022974 (0,0008) & 0,002572 (0,0003) &
+    0,007080 (0,0005) \\
+       & 2 & 0,150826 (0,0054) & 0,771120 (0,0064) & 0,022957 (0,0023) &
+    0,055096 (0,0035) \\
+       & 3 & 0,109170 (0,0146) & 0,126638 (0,0155) & 0,587336 (0,0230) &
+    0,176856 (0,0178) \\
+       & 4 & 0,079795 (0,0037) & 0,027483 (0,0023) & 0 (0) &
+    0,892722 (0,0043) \\
+    \bottomrule
+  \end{tabularx}
+  \fonte{Elaborada pelos autores a partir de dados do InfoDengue.}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \caption{Mapa de calor da matriz de transição estimada $\Ph$ de Serra, com
+    erros-padrão entre parênteses}
+  \label{fig:heatmap-serra}
+  \includegraphics[width=0.45\textwidth]{e2_heatmap_P_serra.png}
+  \fonte{Elaborada pelos autores a partir de dados do InfoDengue.}
+\end{figure}
+
+Três características aparecem nas três matrizes. Há um zero estrutural: a
+transição $4 \to 3$ nunca ocorre, nem nas 5.276 saídas do nível 4 do ES
+($n_{41} = 421$, $n_{42} = 145$, $n_{43} = 0$, $n_{44} = 4.710$); com tantas
+observações, é um traço da regra de classificação, e não falta de amostra. Há
+assimetria: no ES, ir do vermelho direto ao verde (0,079795) é mais de dez
+vezes mais provável que o inverso (0,007080). E os extremos são persistentes,
+com diagonais de 0,89 a 0,97 nos níveis 1 e 4, enquanto o laranja é um nível de
+passagem ($\hat{p}_{33}$ de 0,50 a 0,69). Linhares permanece mais no vermelho
+($\hat{p}_{44} = 0{,}936170$) que Serra (0,918367) e, do amarelo, sobe ao
+vermelho com probabilidade 0,100000, contra 0,007812 em Serra. A incerteza
+varia muito: a linha 3 de Linhares tem só 14 transições e erros-padrão de 0,07
+a 0,13, contra $10^{-3}$ no ES. A suavização de Laplace muda pouco $\pi$
+($\norma{\pi - \pi(\alpha)}_1 = 0{,}007918$ em Serra, 0,007329 em Linhares e
+0,000187 no ES) e é defensável quando o zero vem de amostra pequena, mas inventa
+transições quando o zero é estrutural: a entrada $4 \to 3$ de Serra passaria de
+0 a 0,005. Por isso, as etapas seguintes usam $\Ph$ sem suavização.
+
+
+\section{Etapa 3 --- Distribuição estacionária}
+\label{sec:etapa3}
+
+O script \arquivo{src/etapa03.py} calcula $\pi$ por três métodos: (i) o sistema
+$(\Ph^{T} - I)\pi^{T} = 0$ com uma equação trocada por $\pi\um = 1$; (ii) o
+método das potências a partir de $e_1$, $e_4$ e da distribuição uniforme; e
+(iii) o autovetor à esquerda associado a $\lambda = 1$. Também procura o menor
+$k$ com $\Ph^{k} > 0$ (Tabela~\ref{tab:pi}).
+
+\begin{table}[htbp]
+  \SingleSpacing
+  \caption{Distribuição estacionária $\pi$, iterações do método das potências e
+    primitividade}
+  \label{tab:pi}
+  \scriptsize
+  \begin{tabularx}{\textwidth}{lYYYYYYY}
+    \toprule
+    \textbf{Matriz} & $\boldsymbol{\pi_1}$ & $\boldsymbol{\pi_2}$ &
+    $\boldsymbol{\pi_3}$ & $\boldsymbol{\pi_4}$ &
+    \textbf{Iterações ($\boldsymbol{e_1}$ / $\boldsymbol{e_4}$ / uniforme)} &
+    \textbf{Maior diferença entre métodos} &
+    \textbf{Menor $\boldsymbol{k}$ com $\boldsymbol{\Ph^{k} > 0}$} \\
+    \midrule
+    Serra & 0,537522 & 0,223386 & 0,068063 & 0,171030 & 204 / 205 / 201 &
+    $2{,}5 \cdot 10^{-12}$ & 2 \\
+    Linhares & 0,356021 & 0,209424 & 0,024433 & 0,410122 & 264 / 261 / 222 &
+    $4{,}7 \cdot 10^{-12}$ & 2 \\
+    ES & 0,774102 & 0,097554 & 0,010252 & 0,118092 & 203 / 216 / 209 &
+    $3{,}8 \cdot 10^{-12}$ & 2 \\
+    \bottomrule
+  \end{tabularx}
+  \fonte{Elaborada pelos autores a partir de dados do InfoDengue.}
+\end{table}
+
+Os métodos concordam até cerca de $5 \cdot 10^{-12}$ (tolerância exigida:
+$10^{-10}$), o resíduo $\norma{\pi\Ph - \pi}_1$ é no máximo
+$1{,}1 \cdot 10^{-16}$, e os valores de $P_{\mathrm{ref}}$ do enunciado são
+reproduzidos nos testes. No longo prazo, Serra passa cerca de 17\% das semanas
+em vermelho, Linhares 41\% e o ES 12\%. Como $\Ph^{2} > 0$, bem abaixo do limite
+de Wielandt, as matrizes são primitivas e $\pi$ é única. A frequência empírica
+de ocupação quase coincide com $\pi$ ($\norma{\pi - f}_1 = 0{,}002706$ em
+Serra, 0,002755 em Linhares e 0,000545 no ES), em grande parte por construção:
+como $\Ph$ vem da mesma série, as somas por linha e por coluna de $C$ diferem
+no máximo em uma unidade e $f\Ph = f + O(1/n)$. A coincidência não prova
+estacionariedade, pois a frequência é uma média sobre um período em que a
+dinâmica pode ter mudado. O número de iterações segue
+$k \approx \ln(10^{-12})/\ln\modulo{\lambda_2}$: cerca de 215 em Serra, 228 no
+ES e 283 em Linhares, cujo $\modulo{\lambda_2} = 0{,}907108$, o mais próximo de
+1, exige mais iterações; as diferenças para a Tabela~\ref{tab:pi} vêm da
+constante que depende do vetor inicial.
+
+
+\section{Etapa 4 --- Espectro, meia-vida e convergência}
+\label{sec:etapa4}
+
+O script \arquivo{src/etapa04.py} calcula os autovalores, $\modulo{\lambda_2}$ e
+a meia-vida \eqref{eq:meiavida}, e obtém $\Ph^{52}$ por quadrados sucessivos e
+por $V\Lambda^{52}V^{-1}$, registrando a diferença e $\kappa_1(V)$
+(Tabela~\ref{tab:espectro}; em todas as matrizes, $\lambda_1 = 1$).
+
+\begin{table}[htbp]
+  \SingleSpacing
+  \caption{Autovalores, meia-vida e condicionamento da diagonalização}
+  \label{tab:espectro}
+  \scriptsize
+  \begin{tabularx}{\textwidth}{lYYYYYYY}
+    \toprule
+    \textbf{Matriz} & $\boldsymbol{\lambda_2}$ & $\boldsymbol{\lambda_3}$ &
+    $\boldsymbol{\lambda_4}$ & $\boldsymbol{\modulo{\lambda_2}}$ &
+    \textbf{Meia-vida (semanas)} &
+    \textbf{Diferença entre os dois cálculos de $\boldsymbol{\Ph^{52}}$}
+    & $\boldsymbol{\kappa_1(V)}$ \\
+    \midrule
+    Serra & $0{,}879110 + 0{,}022893i$ & $0{,}879110 - 0{,}022893i$ & 0,648824 &
+    0,879408 & 5,393856 & $6{,}7 \cdot 10^{-15}$ & 6,076859 \\
+    Linhares & 0,907108 & 0,799321 & 0,464546 & 0,907108 & 7,109631 &
+    $1{,}2 \cdot 10^{-14}$ & 4,878352 \\
+    ES & 0,885841 & 0,758673 & 0,574037 & 0,885841 & 5,718216 &
+    $1{,}4 \cdot 10^{-13}$ & 6,395965 \\
+    \bottomrule
+  \end{tabularx}
+  \fonte{Elaborada pelos autores a partir de dados do InfoDengue.}
+\end{table}
+
+A soma e o produto dos autovalores diferem do traço e do determinante em no
+máximo $1{,}3 \cdot 10^{-15}$ e $2{,}8 \cdot 10^{-16}$, e o espectro de
+$P_{\mathrm{ref}}$ (meia-vida de 4,976086 semanas) é reproduzido nos testes. A
+meia-vida mede a memória de cada série: após cerca de 5,4 semanas em Serra, 7,1
+em Linhares e 5,7 no ES, a influência do nível atual cai pela metade, e após
+quatro meias-vidas (5 a 7 meses) resta pouco mais de 6\%. A
+Figura~\ref{fig:convergencia} mostra que, em Serra, o erro decai paralelo à
+reta $C\modulo{\lambda_2}^{n}$ a partir de qualquer nível. Em Serra,
+$\lambda_2$ e $\lambda_3 = 0{,}879110 \pm 0{,}022893i$ formam um par complexo
+conjugado, possível porque $\Ph$ não é simétrica; a oscilação correspondente
+teria período de cerca de 240 semanas, muito maior que o amortecimento, e não
+aparece na figura. Os valores de $\kappa_1(V)$, de 4,9 a 6,4, indicam $V$ bem
+condicionada, o que se confirma pela concordância de $10^{-13}$ a $10^{-15}$
+entre os dois cálculos de $\Ph^{52}$; com $V$ quase singular, os quadrados
+sucessivos seriam preferíveis.
+
+\begin{figure}[htbp]
+  \centering
+  \caption{Convergência de $e_i\Ph^{n}$ para $\pi$ em Serra, em escala
+    logarítmica, com a reta de referência $C\modulo{\lambda_2}^{n}$}
+  \label{fig:convergencia}
+  \includegraphics[width=0.55\textwidth]{e4_convergencia_serra.png}
+  \fonte{Elaborada pelos autores a partir de dados do InfoDengue.}
+\end{figure}
+
+
+\section{Etapa 5 --- Permanência e primeira passagem}
+\label{sec:etapa5}
+
+O script \arquivo{src/etapa05.py} compara a permanência teórica
+$1/(1 - \hat{p}_{ii})$ com a duração das corridas observadas, sem as censuradas
+no início e no fim da série, e calcula $M = (m_{ij})$ pelos sistemas
+$3 \times 3$ de \eqref{eq:primeiropasso} e pela matriz $Z$; os tempos empíricos
+são medidos a partir de cada semana no nível de origem
+(Tabela~\ref{tab:permanencia}).
+
+\begin{table}[htbp]
+  \SingleSpacing
+  \caption{Permanência média em cada nível (teórica / observada) e tempos médios
+    de primeira passagem entre os níveis 1 e 4 (modelo / dados), em semanas}
+  \label{tab:permanencia}
+  \scriptsize
+  \begin{tabularx}{\textwidth}{lYYYYYY}
+    \toprule
+    \textbf{Matriz} & \textbf{Nível 1} & \textbf{Nível 2} & \textbf{Nível 3} &
+    \textbf{Nível 4} & $\boldsymbol{m_{14}}$ & $\boldsymbol{m_{41}}$ \\
+    \midrule
+    Serra & 18,12 / 18,12 & 6,74 / 6,50 & 3,25 / 3,25 & 12,25 / 12,25 &
+    60,83 / 65,37 & 14,18 / 11,12 \\
+    Linhares & 13,60 / 13,60 & 5,22 / 5,09 & 2,00 / 2,00 & 15,67 / 15,67 &
+    28,78 / 56,36 & 28,81 / 20,42 \\
+    ES & 30,65 / 27,58 & 4,37 / 4,28 & 2,42 / 2,42 & 9,32 / 9,32 &
+    73,94 / 106,71 & 11,40 / 11,07 \\
+    \bottomrule
+  \end{tabularx}
+  \fonte{Elaborada pelos autores a partir de dados do InfoDengue.}
+\end{table}
+
+A fórmula de Kac vale com erro máximo de $9{,}2 \cdot 10^{-14}$, os dois cálculos
+de $M$ diferem em até $2{,}3 \cdot 10^{-13}$, e $m_{14} = 46{,}873065$ e
+$m_{41} = 17{,}035647$ de $P_{\mathrm{ref}}$ são reproduzidos nos testes. A
+igualdade entre permanência teórica e observada é quase automática, pois
+$1/(1 - \hat{p}_{ii}) = n_i/(n_i - n_{ii})$ é o número de semanas em $i$
+dividido pelo número de saídas; o informativo é a forma da distribuição
+(Figura~\ref{fig:geometrica}). No vermelho de Serra há três corridas curtas (1
+e 2 semanas) e cinco longas (11 a 30), nenhuma entre 3 e 10 semanas, faixa à
+qual a geométrica dá cerca de 42\% da probabilidade: a chance de sair do
+vermelho parece depender de há quanto tempo se está nele, o que violaria a
+primeira ordem, mas com oito corridas a evidência é fraca (ver Etapa 8).
+
+\begin{figure}[htbp]
+  \centering
+  \caption{Histograma das durações das corridas no nível 4 em Serra e
+    distribuição geométrica implicada pelo modelo
+    ($\hat{p}_{44} = 0{,}918367$)}
+  \label{fig:geometrica}
+  \includegraphics[width=0.55\textwidth]{e5_geom_nivel4_serra.png}
+  \fonte{Elaborada pelos autores a partir de dados do InfoDengue.}
+\end{figure}
+
+Partindo do verde, o modelo prevê cerca de 61 semanas até o primeiro vermelho
+em Serra, 29 em Linhares e 74 no ES: um horizonte, e não uma data. Em Linhares,
+um intervalo médio de cerca de sete meses indica que a prevenção precisa ser
+praticamente contínua. O acordo com os dados é razoável em Serra (60,83 contra
+65,37 semanas, com 245 trajetórias), mas ruim em $m_{14}$ para Linhares (28,78
+contra 56,36) e para o ES (73,94 contra 106,71). Contribuem para isso as
+trajetórias sobrepostas, que não são independentes, a concentração sazonal do
+vermelho, que a cadeia homogênea ignora, e uma possível memória além da
+primeira ordem.
+
+
+\section{Etapa 6 --- Cadeia absorvente: do amarelo ao vermelho}
+\label{sec:etapa6}
+
+O script \arquivo{src/etapa06.py} reordena a matriz com os transientes primeiro
+e calcula: (a) com o nível 4 absorvente, $N$ \eqref{eq:fundamental},
+$t = N\um$ e $\mathrm{Var}(T)$; (b) com transientes $\{2, 3\}$ e absorventes
+$\{1, 4\}$, $B$ \eqref{eq:absorcao}, ambos também por
+\arquivo{numpy.linalg.solve}; (c) nos dados, a proporção dos episódios
+iniciados na entrada em 2 vindo de 1 que terminam em 4 antes de 1, com
+intervalo de confiança de Wilson de 95\%; e (d) as somas parciais da série de
+Neumann (Tabela~\ref{tab:absorcao}).
+
+\begin{table}[htbp]
+  \SingleSpacing
+  \caption{Tempo médio até o primeiro vermelho, em semanas (desvio-padrão), e
+    probabilidade de chegar ao vermelho antes do verde: modelo e episódios
+    observados}
+  \label{tab:absorcao}
+  \scriptsize
+  \begin{tabularx}{\textwidth}{lYYYYYYY}
+    \toprule
+    \textbf{Matriz} & \textbf{$\boldsymbol{t}$ a partir de 1} &
+    \textbf{$\boldsymbol{t}$ a partir de 2} & \textbf{$\boldsymbol{t}$ a partir
+    de 3} & \textbf{$\boldsymbol{B}$: de 2} & \textbf{$\boldsymbol{B}$: de 3} &
+    \textbf{Episódios (em 4 / em 1)} & \textbf{Proporção em 4 [IC 95\%]} \\
+    \midrule
+    Serra & 60,83 (54,45) & 49,20 (52,60) & 28,82 (45,50) & 0,360656 &
+    0,650273 & 12 (4 / 8) & 0,3333 [0,1381; 0,6094] \\
+    Linhares & 28,78 (24,73) & 17,07 (21,36) & 19,98 (22,75) & 0,631206 &
+    0,503546 & 10 (5 / 5) & 0,5000 [0,2366; 0,7634] \\
+    ES & 73,94 (71,40) & 57,05 (68,90) & 39,49 (62,29) & 0,292718 & 0,518400 &
+    783 (208 / 575) & 0,2656 [0,2359; 0,2977] \\
+    \bottomrule
+  \end{tabularx}
+  \fonte{Elaborada pelos autores a partir de dados do InfoDengue.}
+\end{table}
+
+Em todos os casos $B\um = \um$, $t$ coincide com $m_{i4}$ da Etapa 5
+(diferença da ordem de $10^{-14}$), e $t$, as variâncias e $B$ de
+$P_{\mathrm{ref}}$ são reproduzidos nos testes; foram excluídos os episódios sem
+desfecho (1 em Serra, 1 em Linhares e 12 no ES). A série de Neumann converge
+para $N$, como garante a Proposição 4 (aqui $\norma{Q}_\infty < 1$), mas
+devagar: o raio espectral de $Q$ é 0,9817 em Serra, e o erro
+$\norma{S_K - N}_1$ ainda vale 13,0 com $K = 100$, chegando a
+$2{,}4 \cdot 10^{-13}$ só com $K = 2000$
+(\arquivo{results/tabelas/e6_neumann.csv}).
+
+Quando o amarelo acende após uma semana verde, o vermelho vem antes da volta ao
+verde com probabilidade 0,36 em Serra, 0,63 em Linhares e 0,29 no ES, e $B$
+fica dentro do intervalo de confiança das proporções observadas nos três casos.
+Com 10 a 12 episódios por município, porém, os intervalos são largos (0,14 a
+0,61 em Serra); no ES, com 783 episódios, o intervalo é estreito e contém
+$B = 0{,}292718$. Em Linhares, partir do laranja dá probabilidade menor (0,50)
+que partir do amarelo, efeito da linha 3 estimada com 14 transições. O tempo
+até o primeiro vermelho tem desvio-padrão da ordem da média (54,45 contra 60,83
+semanas em Serra), e $N$ indica que, partindo do verde, Serra passa em média
+cerca de 40 semanas no verde, 16 no amarelo e 5 no laranja antes do vermelho.
+Para o gestor, $B$ é uma probabilidade de escalada condicionada ao estado atual
+(um amarelo em Linhares pede resposta mais rápida que um em Serra), mas é uma
+média de longo prazo que ignora estação e ano e não substitui a análise dos
+casos.
+
+
+\section{Etapa 7 --- Validação fora da amostra}
+\label{sec:etapa7}
+
+O script \arquivo{src/etapa07.py} estima $\Ph_{\mathrm{treino}}$ com as
+transições de 2015 a 2022 (416 por município) e prevê as semanas de 2023 a 2025
+por $p = e_{X_t}\Ph_{\mathrm{treino}}^{h}$, com $h \in \{1, 4, 8\}$, comparando
+com a persistência ($p = e_{X_t}$) e a climatologia
+($p = \pi_{\mathrm{treino}}$) pelas pontuações \eqref{eq:pontuacoes}, em 156,
+153 e 149 previsões (Tabela~\ref{tab:pontuacoes}). Cada previsão soma 1, e os
+testes garantem que nenhuma transição de 2023--2025 entra na estimação.
+
+\begin{table}[htbp]
+  \SingleSpacing
+  \caption{Pontuações de Brier e logarítmica no período de teste, 2023--2025
+    (menor é melhor)}
+  \label{tab:pontuacoes}
+  \scriptsize
+  \begin{tabularx}{\textwidth}{lcYYYYYY}
+    \toprule
+    & & \multicolumn{3}{c}{\textbf{Brier}} & \multicolumn{3}{c}{\textbf{Logarítmica}} \\
+    \cmidrule(lr){3-5} \cmidrule(lr){6-8}
+    \textbf{Município} & $\boldsymbol{h}$ & \textbf{Markov} &
+    \textbf{Persistência} & \textbf{Climatologia} & \textbf{Markov} &
+    \textbf{Persistência} & \textbf{Climatologia} \\
+    \midrule
+    Serra & 1 & \textbf{0,1672} & 0,1795 & 0,6795 & \textbf{0,4380} & 1,2399 &
+    1,3082 \\
+          & 4 & \textbf{0,3823} & 0,5359 & 0,6674 & \textbf{0,7330} & 3,7022 &
+    1,2742 \\
+          & 8 & \textbf{0,5262} & 0,8859 & 0,6562 & \textbf{0,9901} & 6,1196 &
+    1,2575 \\
+    \addlinespace
+    Linhares & 1 & \textbf{0,2431} & 0,2821 & 0,6677 & \textbf{0,5797} & 1,9483
+    & 1,1769 \\
+             & 4 & \textbf{0,4376} & 0,6144 & 0,6625 & \textbf{0,8226} &
+    4,2440 & 1,1688 \\
+             & 8 & \textbf{0,5317} & 0,8456 & 0,6659 & \textbf{0,9633} &
+    5,8415 & 1,1759 \\
+    \bottomrule
+  \end{tabularx}
+  \fonte{Elaborada pelos autores a partir de dados do InfoDengue.}
+\end{table}
+
+A cadeia supera as duas referências em todos os horizontes e nas duas
+pontuações. Em $h = 1$, a persistência fica próxima no Brier, porque os níveis
+mudam pouco de uma semana para outra, mas sua pontuação logarítmica explode,
+pois ela dá probabilidade zero a qualquer mudança. A vantagem diminui com o
+horizonte, coerente com a meia-vida: em $h = 8$, cerca de 1,5 meia-vida em
+Serra, ainda resta cerca de um terço da informação do estado atual
+($\modulo{\lambda_2}^{8} \approx 0{,}36$; 0,46 em Linhares), e para horizontes
+maiores a previsão converge para a climatologia.
+
+Na epidemia de 2024 (Figura~\ref{fig:previsao}), Serra teve 14 semanas em
+vermelho, de 18/02 a 19/05. Na previsão feita em 21/01, quatro semanas antes,
+Serra estava em laranja e o modelo dava 0,41 ao vermelho, contra 0,15 da
+climatologia; nas semanas de fato vermelhas, a probabilidade média prevista foi
+0,585, contra 0,117 nas demais (em Linhares, com 23 semanas em vermelho, 0,765 e
+0,280). A cadeia falha onde um alerta seria mais útil: não antecipa a epidemia a
+partir do verde, só reage quando o nível sobe e mantém probabilidades altas por
+cerca de quatro semanas depois do fim do vermelho. Sem casos, clima nem
+estação, ela é limitada para alerta precoce.
+
+\begin{figure}[htbp]
+  \centering
+  \caption{Probabilidade prevista de nível 4 com quatro semanas de antecedência
+    ($h = 4$) e nível observado em Serra, 2024}
+  \label{fig:previsao}
+  \includegraphics[width=0.65\textwidth]{e7_previsao_2024_serra.png}
+  \fonte{Elaborada pelos autores a partir de dados do InfoDengue.}
+\end{figure}
+
+
+\section{Etapa 8 --- Homogeneidade, ordem e comparação entre municípios}
+\label{sec:etapa8}
+
+\textbf{(a) Sazonalidade.} No ES, as transições foram separadas em $C_A$ (SE 1
+a 26; 22.308) e $C_B$ (demais; 22.386). No primeiro semestre, sobe-se mais e
+sai-se menos do vermelho: ir do amarelo ao vermelho tem probabilidade 0,064 em
+$\Ph_A$ e 0,029 em $\Ph_B$, e sair do vermelho para o verde, 0,068 e 0,132. A
+estatística \eqref{eq:g2} vale $G^2 = 180{,}108032$, igual à da segunda
+implementação (\arquivo{scipy.stats.chi2_contingency} com
+\arquivo{lambda_="log-likelihood"}), com
+$\mathrm{gl} = \sum_i (c_i - 1) = 3 + 3 + 3 + 2 = 11$, pois a linha 4 tem só três
+entradas positivas ($4 \to 3$ nunca ocorre). Como $G^2$ supera muito 19,675, o
+quantil 0,95 da qui-quadrado com 11 graus de liberdade, a homogeneidade é
+rejeitada. A matriz anual $A = \Ph_A^{26}\Ph_B^{26}$ tem linhas quase iguais,
+perto de (0,855; 0,090; 0,010; 0,045); sua distribuição estacionária, que
+descreve a primeira semana do ano, tem 4,5\% de vermelho, contra 17,5\% na
+cadeia iniciada na SE 27 e 11,8\% no $\pi$ da matriz única, uma média que
+esconde um risco muito menor no início do ano e muito maior no meio dele.
+
+\textbf{(b) Ordem.} Para Serra, a cadeia de segunda ordem foi estimada como uma
+cadeia de 16 estados $(X_{t-1}, X_t)$, com $\hat{p}_{(ij)k} = n_{ijk}/n_{ij}$ (o
+par $(4, 3)$ não ocorre e recebeu a linha 3 da primeira ordem), e as duas ordens
+foram comparadas pelo BIC nas mesmas 572 transições (Tabela~\ref{tab:bic}).
+
+\begin{table}[htbp]
+  \SingleSpacing
+  \caption{Comparação das cadeias de primeira e segunda ordem para Serra pelo
+    BIC, com duas contagens de parâmetros livres}
+  \label{tab:bic}
+  \scriptsize
+  \begin{tabularx}{\textwidth}{cYYYYY}
+    \toprule
+    \textbf{Ordem} & $\boldsymbol{\ell}$ & \textbf{$\boldsymbol{k}$ (entradas
+    positivas)} & \textbf{BIC} & \textbf{$\boldsymbol{k}$ (modelo cheio)} &
+    \textbf{BIC} \\
+    \midrule
+    1 & $-213{,}101163$ & 11 & 496,042855 & 12 & \textbf{502,391994} \\
+    2 & $-193{,}841949$ & 14 & \textbf{476,571843} & 48 & 692,442569 \\
+    \bottomrule
+  \end{tabularx}
+  \fonte{Elaborada pelos autores a partir de dados do InfoDengue.}
+\end{table}
+
+O veredito depende da contagem de parâmetros. Contando só as probabilidades
+estimadas como positivas, coerente com os graus de liberdade de (a), a segunda
+ordem vence (476,57 contra 496,04); contando o modelo cheio (12 e 48
+parâmetros), vence a primeira (502,39 contra 692,44). Há indício de memória
+além de uma semana, coerente com a regra do InfoDengue que exige semanas
+consecutivas para mudar de nível: um vermelho recém-iniciado, estado $(3, 4)$,
+permanece com probabilidade 0,667, contra 0,933 no estado $(4, 4)$. Mesmo
+assim, a marginal da distribuição estacionária de 16 estados fica a 0,0027 em
+norma L1 do $\pi$ de primeira ordem, que descreve bem a ocupação de longo
+prazo.
+
+\textbf{(c) Municípios.} Para os 26 municípios elegíveis, calcularam-se
+$\pi_4$, $\modulo{\lambda_2}$ e $m_{14}$, e $\pi_4$ foi relacionado à população
+(Tabela~\ref{tab:municipios} e Figura~\ref{fig:populacao}). Linhares lidera com
+folga, e Serra, a mais populosa, é a décima. Entre os elegíveis, $\pi_4$ vai de
+0,044 (Santa Leopoldina) a 0,410, $\modulo{\lambda_2}$ de 0,791 a 0,946 e
+$m_{14}$ de 28,8 a 182,7 semanas. Municípios maiores tendem a passar mais tempo
+em vermelho, mas sem relação monótona, e a amostra é enviesada: os elegíveis
+têm de 10.254 a 520.653 habitantes, e em 18 dos 78 municípios o laranja nunca
+ocorreu. Em municípios pequenos, ranquear por $\pi_4$ pode ordenar ruído; um
+ranking responsável precisaria de intervalos de incerteza, por exemplo por
+\emph{bootstrap}.
+
+\begin{table}[htbp]
+  \SingleSpacing
+  \caption{Os dez municípios elegíveis com maior fração de longo prazo em nível
+    4}
+  \label{tab:municipios}
+  \scriptsize
+  \begin{tabularx}{\textwidth}{cLYYYYY}
+    \toprule
+    \textbf{Posição} & \textbf{Município} & \textbf{População (2022)} &
+    \textbf{Transições} & $\boldsymbol{\pi_4}$ &
+    $\boldsymbol{\modulo{\lambda_2}}$ & \textbf{$\boldsymbol{m_{14}}$ (semanas)} \\
+    \midrule
+    1 & Linhares & 166.786 & 573 & 0,410122 & 0,907108 & 28,78 \\
+    2 & São Mateus & 123.752 & 573 & 0,287037 & 0,904096 & 38,87 \\
+    3 & Viana & 73.423 & 573 & 0,247526 & 0,897710 & 42,18 \\
+    4 & Colatina & 120.033 & 573 & 0,220381 & 0,862392 & 35,80 \\
+    5 & Cariacica & 353.491 & 573 & 0,209411 & 0,868800 & 36,99 \\
+    6 & Vila Velha & 467.722 & 573 & 0,204188 & 0,881074 & 45,33 \\
+    7 & Aracruz & 94.765 & 573 & 0,197208 & 0,824528 & 32,67 \\
+    8 & Barra de São Francisco & 42.498 & 573 & 0,193717 & 0,885475 & 47,29 \\
+    9 & Cachoeiro de Itapemirim & 185.786 & 573 & 0,180409 & 0,901257 & 59,06 \\
+    10 & Serra & 520.653 & 573 & 0,171030 & 0,879408 & 60,83 \\
+    \bottomrule
+  \end{tabularx}
+  \fonte{Elaborada pelos autores a partir de dados do InfoDengue e do IBGE.}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \caption{Fração de longo prazo em nível 4 ($\pi_4$) contra a população do
+    Censo 2022 nos 26 municípios elegíveis, com destaque para Serra e Linhares}
+  \label{fig:populacao}
+  \includegraphics[width=0.55\textwidth]{e8c_pi4_vs_populacao.png}
+  \fonte{Elaborada pelos autores a partir de dados do InfoDengue e do IBGE.}
+\end{figure}
+
+Em síntese, a hipótese homogênea de primeira ordem não se sustenta em sentido
+estrito, por causa da sazonalidade, da memória e das diferenças entre
+municípios, mas a matriz é útil: reproduz a ocupação de longo prazo, suas
+probabilidades de absorção ficam dentro dos intervalos empíricos e suas
+previsões superam as referências.
+\label{fim:resultados}
+
+
+%%% --------------------------------------------------------------------
+\chapter{Discussão}
+\label{cap:discussao}
+
+Esta discussão usa fontes de gêneros distintos, cada uma para o que pode
+sustentar: institucionais \cite{es2024boletim,es2026noticia}, científica sobre
+o InfoDengue \cite{codeco2016}, de divulgação científica \cite{fapesp2025},
+didáticas \cite{kemeny1960,grinstead1997} e jornalísticas datadas
+\cite{stucaluc2024,tnh12025}.
+
+\textbf{Um modelo de um modelo.} Os níveis de alerta não observam a epidemia
+diretamente: são a saída de regras que combinam incidência, número reprodutivo
+e clima e exigem semanas consecutivas para mudar de nível \cite{codeco2016}. A
+cadeia ajustada a eles herda essas regras. O zero estrutural $4 \to 3$ é traço
+da classificação, e não da transmissão; a exigência de persistência gera a
+memória de segunda ordem da Etapa 8, que contraria a duração geométrica da
+primeira ordem \cite{grinstead1997}; e a série mistura 148 versões do modelo do
+InfoDengue: em Serra, 2015 a 2020 foram classificados por uma única versão, de
+20/08/2023, e cada ano de 2023 a 2025 por mais de 40. Parte da não
+homogeneidade detectada pode refletir mudanças de versão, e não só da epidemia.
+
+\textbf{Decisão sob incerteza.} A probabilidade de escalada $B$ explicita o
+equilíbrio entre falso alarme e atraso. Se Serra agisse sempre que o amarelo
+acende, cerca de 64\% das ações ($1 - 0{,}360656$) ocorreriam em episódios que
+voltariam ao verde; esperar o laranja eleva a chance de escalada para 0,650273,
+mas o laranja dura em média só 3,25 semanas. Em Linhares, com
+$B = 0{,}631206$ já no amarelo, agir no primeiro sinal é mais justificável. O
+gestor ganha uma probabilidade de escalada comparável entre municípios e
+calibrada pelos dados, útil para priorizar recursos, mas não uma previsão de
+quando a epidemia começará, que exige casos, clima e conhecimento local.
+
+\textbf{Dados públicos e reprodutibilidade.} Como os dados do InfoDengue são
+revisados e reclassificados, o trabalho congelou os 78 arquivos com SHA-256 e
+os conferiu por dois canais independentes. A conferência com a Sesa-ES só foi
+possível porque o boletim de 2023 continua em PDF: desde janeiro de 2026 os
+dados saem apenas em painel interativo \cite{es2026noticia}, sem versões
+datadas que possam ser citadas. Para quem desenvolve sistemas de saúde, isso
+significa versionar dados e modelos, publicar metadados (definição de caso,
+versão do modelo, data de extração) e documentar as mudanças de regra.
+
+\textbf{Desigualdade e limites.} A análise diz pouco sobre os municípios
+pequenos: 52 dos 78 não são elegíveis, o maior deles com 49.065 habitantes
+(Nova Venécia), e a ausência de alertas pode refletir subnotificação, e não
+ausência de transmissão, pois diferenças de acesso ao diagnóstico se propagam
+para a matriz. A vacina Butantan-DV foi aprovada só para pessoas de 12 a 59
+anos \cite{fapesp2025} e chega ao SUS em 2026 \cite{tnh12025}, depois da série
+analisada. A matriz não contém vacinação, sorotipos, idade, clima futuro ou
+capacidade de resposta, e $\pi_4$ é a fração de semanas em alerta máximo, e não
+um risco individual: a epidemia recorde de 2024 \cite{stucaluc2024} aparece
+nos dados só como semanas em vermelho.
+
+
+%%% --------------------------------------------------------------------
+\chapter{Conclusão}
+\label{cap:conclusao}
+
+A matriz de transição $4 \times 4$ descreve bem a ocupação de longo prazo dos
+níveis de alerta e a dinâmica de curto prazo: a distribuição estacionária
+reproduz a frequência observada, as probabilidades de escalada ficam dentro dos
+intervalos dos episódios observados e as previsões superam a persistência e a
+climatologia de 1 a 8 semanas. Ela permite afirmar probabilidades médias de
+escalada (36\% em Serra e 63\% em Linhares, do amarelo ao vermelho antes da
+volta ao verde), a memória típica das séries (meias-vidas de 5,4 a 7,1 semanas)
+e tempos médios até o primeiro vermelho (de cerca de 29 a 74 semanas), sempre
+como médias de longo prazo com grande dispersão. Não permite prever quando uma
+epidemia começa a partir do verde nem comparar com segurança municípios
+pequenos, e não descreve a sazonalidade ($G^2 = 180{,}1$), a memória de mais de
+uma semana nem as diferenças entre municípios ($\pi_4$ de 0,04 a 0,41). Um
+modelo pode ser útil sem ser verdadeiro: rejeitar a primeira ordem mostra onde
+a matriz deixa de descrever a realidade.
+
+As principais limitações são o estado modelado ser um indicador cujas regras
+mudaram no período, a matriz média de 11 anos misturar estações e epidemias, a
+raridade do laranja e o pequeno número de episódios por município. Como
+trabalhos futuros, sugerem-se cadeias sazonais ou não homogêneas, covariáveis
+como clima e número reprodutivo, intervalos por \emph{bootstrap} para $\pi_4$ e
+$B$ e a comparação entre versões do modelo do InfoDengue.
+\label{fim:conclusao}
+
+
+%%% ====================================================================
+%%% Parte pós-textual
+\postextual
+
+%%% Marca a página inicial das referências (usada no Quadro 2)
+\clearpage
+\label{pg:refsini}
+\bibliography{referencias}
+
+
+%%% Apêndices
+\apendices
+\addtocontents{toc}{\protect\setcounter{tocdepth}{0}}
+
+\partapendices*
+
+
+%%% --------------------------------------------------------------------
+\chapter{Declaração de uso de inteligência artificial}
+\label{ap:ia}
+
+O uso de ferramentas de inteligência artificial neste trabalho está declarado no
+Quadro~\ref{qdr:ia}, com uma linha por uso. O registro detalhado, com a
+descrição de cada uso, os trechos afetados e os links das conversas, está no
+arquivo \arquivo{IA_REGISTRO.md} do repositório, e os trechos de código
+desenvolvidos com o auxílio de inteligência artificial estão marcados entre os
+comentários \texttt{\# [IA]} e \texttt{\# [/IA]}. A inteligência artificial foi
+usada como ferramenta de apoio, guiada pelos autores, para agilizar o
+desenvolvimento do programa e do relatório. As decisões do trabalho, como a
+escolha de Linhares, o uso do Censo 2022, as regras de tratamento dos dados e a
+realização das conferências com o portal do InfoDengue e com a Sesa-ES, foram
+tomadas pelos autores, que orientaram cada etapa e respondem por todo o
+conteúdo entregue. No relatório, a inteligência artificial foi usada para
+corrigir a escrita e melhorar a formatação e a organização dos tópicos das
+seções escritas pelos autores (linha 19), para auxiliar na redação das demais
+seções, a partir dos resultados e das orientações dos autores (linha 20), e para
+converter o relatório para o modelo ifes8 em \LaTeX{} (linha 21); as seções e
+páginas correspondentes estão identificadas no quadro.
+
+\begingroup
+\setlength{\tabcolsep}{3pt}
+
+\begin{quadro}[htbp]
+  \SingleSpacing
+  \caption[Usos de inteligência artificial no trabalho]{Usos de inteligência
+    artificial no trabalho (continua)}
+  \label{qdr:ia}
+  \scriptsize
+  \begin{tabularx}{\textwidth}{|C{0.45cm}|P{1.75cm}|P{1.65cm}|P{1.55cm}|P{1.8cm}|L|P{1.6cm}|P{2.0cm}|}
+    \hline
+    \textbf{Nº} & \textbf{Ferramenta e modelo} & \textbf{Data} &
+    \textbf{Etapa ou seção} & \textbf{Finalidade} &
+    \textbf{O que foi produzido} &
+    \textbf{Aceito, modificado ou rejeitado} & \textbf{Verificação} \\
+    \hline
+    1 & Gemini (Google) & 18/11/2026 & Etapa 1 & Código &
+    \arquivo{src/download.py}: download, SHA-256 e manifesto & Aceito após revisão
+    & 78 CSV e hashes conferidos no manifesto \\
+    \hline
+    2 & Gemini (Google) & 20/11, 23/11 e 02/12/2026 & Etapa 1 & Código e
+    depuração & \arquivo{src/etapa01.py}: auditoria, \arquivo{calcular_sha256} e
+    gráficos & Aceito, com caminhos ajustados & 78/78 hashes; inspeção da
+    tabela e das figuras \\
+    \hline
+    3 & Gemini (Google) & 24/11 a 02/12/2026 & Etapa 2 & Estudo e código &
+    \arquivo{src/etapa02.py}: contagens, $\Ph$, erros-padrão, Laplace, $\pi$ e
+    mapas de calor & Aceito após revisão & Soma de $C$ igual às transições;
+    $\Ph\um = \um$ \\
+    \hline
+    4 & Claude Sonnet 5.5 (Anthropic) & 30/11/2026 & Etapa 3 & Código &
+    \arquivo{src/markov.py}: $\pi$ por sistema e por potências, resíduo; testes &
+    Aceito & \texttt{pytest}: $\pi$ de $P_{\mathrm{ref}}$ e exemplo
+    $2 \times 2$ \\
+    \hline
+    5 & Claude Sonnet 5.5 (Anthropic) & 01/12/2026 & Etapa 3 & Código & $\pi$
+    por autovetor, menor $k$, Wielandt; \arquivo{src/etapa03.py}; testes & Aceito
+    & Concordância $< 10^{-10}$; \texttt{pytest} \\
+    \hline
+    6 & Claude Sonnet 5.5 (Anthropic) & 01/12/2026 & Etapa 4 & Código &
+    Espectro, meia-vida, potências, $\kappa_1(V)$; \arquivo{src/etapa04.py};
+    testes & Aceito & Traço e determinante; dois caminhos para $\Ph^{52}$ \\
+    \hline
+    7 & Gemini (Google) & 02/12/2026 & Etapa 5 & Estudo e código &
+    Permanência, matriz $M$ por sistemas e por $Z$, Kac; \arquivo{src/etapa05.py}
+    & Aceito após revisão & $M$ por dois caminhos; Kac \\
+    \hline
+    8 & Claude Opus 5.5 (Anthropic) & 03/12/2026 & Etapa 5 & Código & Testes
+    da Etapa 5 & Aceito & \texttt{pytest} \\
+    \hline
+    9 & Claude Opus 5.5 (Anthropic) & 03/12/2026 & Etapa 6 (a, b) & Código &
+    Cadeia absorvente: $N$, $t$, variância, $B$; \arquivo{src/etapa06.py}; testes
+    & Aceito & Inversa $\times$ \texttt{solve}; $B\um = \um$;
+    $P_{\mathrm{ref}}$ \\
+    \hline
+    10 & Claude Opus 5.5 (Anthropic) & 03/12/2026 & Etapa 6 (c, d) & Código &
+    Episódios, IC de Wilson, série de Neumann; testes & Aceito &
+    \texttt{pytest}; $B$ dentro do IC \\
+    \hline
+    11 & Claude Opus 5.5 (Anthropic) & 03/12/2026 & Etapa 7 & Código & Treino
+    e teste, previsão, Brier e log; \arquivo{src/etapa07.py}; testes & Aceito &
+    Soma 1; sem vazamento; \texttt{pytest} \\
+    \hline
+  \end{tabularx}
+  \fonte{Elaborado pelos autores.}
+\end{quadro}
+
+\begin{quadro}[htbp]
+  \SingleSpacing
+  \addtocounter{quadro}{-1}
+  \caption[]{Usos de inteligência artificial no trabalho (conclusão)}
+  \scriptsize
+  \begin{tabularx}{\textwidth}{|C{0.45cm}|P{1.75cm}|P{1.65cm}|P{1.55cm}|P{1.8cm}|L|P{1.6cm}|P{2.0cm}|}
+    \hline
+    \textbf{Nº} & \textbf{Ferramenta e modelo} & \textbf{Data} &
+    \textbf{Etapa ou seção} & \textbf{Finalidade} &
+    \textbf{O que foi produzido} &
+    \textbf{Aceito, modificado ou rejeitado} & \textbf{Verificação} \\
+    \hline
+    12 & Claude Opus 5.5 (Anthropic) & 03/12/2026 & Etapa 7 & Código &
+    Gráficos de 2024 & Aceito & Inspeção visual \\
+    \hline
+    13 & Claude Opus 5.5 (Anthropic) & 04/12/2026 & Etapa 8 (a) & Código &
+    Sazonalidade e $G^2$ em duas implementações; testes & Aceito & $G^2$ igual
+    ao do \texttt{scipy} \\
+    \hline
+    14 & Claude Opus 5.5 (Anthropic) & 04 e 05/12/2026 & Etapa 8 (b) & Código
+    & Cadeia de 2.\textsuperscript{a} ordem, log-verossimilhanças e BIC;
+    testes & Aceito & Estrutura $16 \times 16$; $\pi_{16}$ por dois métodos \\
+    \hline
+    15 & Claude Opus 5.5 (Anthropic) & 05/12/2026 & Etapa 8 (c) & Código &
+    \arquivo{src/download_populacao.py}; métricas por município; gráfico & Aceito
+    & Hash; contagens iguais à auditoria \\
+    \hline
+    16 & Claude Opus 5.5 (Anthropic) & 05/12/2026 & \hspace{0pt}Reprodutibilidade & Código
+    & \arquivo{run_all.py} & Aceito & Regeneração limpa idêntica \\
+    \hline
+    17 & Claude Opus 5.5 (Anthropic) & 05/12/2026 & Etapa 1 & Código e coleta
+    & \arquivo{src/conferencia_e1.py}; leitura dos níveis no portal do
+    InfoDengue & Aceito após conferência manual & 20 de 20 semanas;
+    \texttt{pytest} \\
+    \hline
+    18 & Claude Opus 5.5 (Anthropic) & 08/12/2026 & Etapa 1 & Código, coleta e
+    busca de fonte & Conferência com o boletim nº 52/2023 da Sesa-ES &
+    Aceito após conferência manual & \texttt{pytest} (71 testes); razão 0,965 \\
+    \hline
+    19 & Claude Opus 5.5 (Anthropic) & 08/12/2026 & Relatório: Seções 1, 2.1,
+    3.1 e 4.1 & Revisão & Correção da escrita, formatação e melhoria dos
+    tópicos; correções de números e citações; Tabela~\ref{tab:conferencia};
+    p.~\pageref{cap:introducao}, \pageref{sec:cadeias},
+    \pageref{sec:fontes}--\pageref{fim:congelamento} e
+    \pageref{sec:etapa1}--\pageref{fim:etapa1} & Aceito após conferência manual &
+    Números conferidos em \arquivo{results/} \\
+    \hline
+    20 & Claude Opus 5.5 (Anthropic) & 08/12/2026 & Relatório: Resumo,
+    Abstract, Seções 2.2 a 2.7, 3.2, 3.3, 4.2 a 4.8, 5 e 6, Referências e
+    Apêndices A a C & Apoio à redação e busca de fontes & Versões iniciais de
+    parágrafos, Quadros \ref{qdr:rotinas} a \ref{qdr:comandos}, Tabelas
+    \ref{tab:matrizes} a \ref{tab:municipios}, equações \eqref{eq:mle} a
+    \eqref{eq:g2} e demonstrações das Proposições 1 a 5, a partir dos resultados e das
+    orientações dos autores; Resumo e Abstract (páginas sem numeração) e
+    p.~\pageref{sec:estimacao}--\pageref{fim:fundamentacao},
+    \pageref{sec:tratamento}--\pageref{fim:metodo},
+    \pageref{sec:etapa2}--\pageref{fim:resultados},
+    \pageref{cap:discussao}--\pageref{fim:conclusao} e
+    \pageref{pg:refsini}--\pageref{LastPage} & Aceito após conferência manual &
+    Números conferidos em \arquivo{results/}; fontes consultadas no original \\
+    \hline
+    21 & Claude Opus 5.5 (Anthropic) & 08/12/2026 & Relatório (todas as
+    seções) & Formatação & Conversão do relatório do Google Docs para o modelo
+    ifes8 em \LaTeX{} (\arquivo{relatorio/relatorio.tex} e
+    \arquivo{relatorio/referencias.bib}): tabelas, quadros, equações, figuras e
+    referências; enxugamento do texto para o limite de 20 páginas textuais,
+    sem alterar números nem demonstrações;
+    p.~\pageref{cap:introducao}--\pageref{LastPage} &
+    Aceito após conferência manual & Compilação no Overleaf e comparação com o
+    documento original \\
+    \hline
+  \end{tabularx}
+  \fonte{Elaborado pelos autores.}
+\end{quadro}
+
+\endgroup
+
+\textbf{Termo de responsabilidade.} Os autores declaram que esta declaração de
+uso de inteligência artificial é completa e verdadeira, que compreendem
+integralmente o conteúdo entregue e que respondem por seus erros.
+
+\begin{center}
+  Serra, 8 de dezembro de 2026.
+
+  \assinatura{Danilo Sian Pimenta --- 20251bsi0051}
+
+  \assinatura{Rafael Almeida Deps Caldeira --- 20232bsi0441}
+\end{center}
+
+
+%%% --------------------------------------------------------------------
+\chapter{Comandos e artefatos gerados}
+\label{ap:comandos}
+
+O Quadro~\ref{qdr:comandos} relaciona cada comando aos arquivos que ele gera e
+indica onde cada artefato aparece no relatório. As tabelas são gravadas em
+\arquivo{results/tabelas/} e as figuras em \arquivo{results/figuras/}; o comando
+\texttt{python run\_all.py} regenera as 49 tabelas e as 15 figuras a partir dos
+dados congelados, em cerca de 3,5 minutos.
+
+\begingroup
+\setlength{\tabcolsep}{3pt}
+\begin{quadro}[htbp]
+  \SingleSpacing
+  \caption{Comandos, scripts e artefatos gerados}
+  \label{qdr:comandos}
+  \scriptsize
+  \begin{tabularx}{\textwidth}{|P{4.0cm}|P{3.4cm}|L|P{2.2cm}|}
+    \hline
+    \textbf{Comando} & \textbf{Script ou função} & \textbf{Artefatos gerados} &
+    \textbf{No relatório} \\
+    \hline
+    \texttt{python src/download.py} (executado uma vez, em 18/11/2026; fora do
+    \arquivo{run_all.py}) & \arquivo{download.py} & \arquivo{data/raw/<geocode>.csv} (78
+    arquivos) e \arquivo{data/MANIFEST.txt} & Seção~\ref{sec:congelamento} \\
+    \hline
+    \texttt{python} \arquivo{src/download_populacao.py} (executado uma vez, em
+    05/12/2026; fora do \arquivo{run_all.py}) & \arquivo{download_populacao.py} &
+    \arquivo{data/ibge/censo2022_populacao_es.json} e
+    \arquivo{data/ibge/MANIFEST_populacao.txt} & Seção~\ref{sec:congelamento} \\
+    \hline
+    \texttt{python run\_all.py} (ou \texttt{python run\_all.py -{}-limpo}) &
+    Executa, em ordem, as funções abaixo & Todas as tabelas e figuras abaixo &
+    --- \\
+    \hline
+    $\hookrightarrow$ Etapa 1 & \arquivo{etapa01.criar_tabela} &
+    \arquivo{e1_auditoria.csv}; \arquivo{e1_serra_niveis.png};
+    \arquivo{e1_heatmap_nivel3.png} & Seção~\ref{sec:etapa1}; Figuras
+    \ref{fig:serra-niveis} e \ref{fig:heatmap-nivel3} \\
+    \hline
+    $\hookrightarrow$ Etapa 1: conferência com o portal &
+    \arquivo{conferencia_e1.executar_conferencia} &
+    \arquivo{e1_conferencia_infodengue.csv} & Tabela~\ref{tab:conferencia} \\
+    \hline
+    $\hookrightarrow$ Etapa 1: conferência com a Sesa-ES &
+    \arquivo{conferencia_e1.executar_conferencia_sesa} &
+    \arquivo{e1_conferencia_sesa.csv} & Seção~\ref{sec:etapa1} \\
+    \hline
+    $\hookrightarrow$ Etapa 2 & \arquivo{etapa02.executar_etapa2} &
+    \arquivo{e2_C_*.csv}, \arquivo{e2_P_*.csv}, \arquivo{e2_ep_*.csv},
+    \arquivo{e2_P_laplace_*.csv}, \arquivo{e2_resumo_laplace.csv};
+    \arquivo{e2_heatmap_P_*.png} & Tabela~\ref{tab:matrizes};
+    Figura~\ref{fig:heatmap-serra} \\
+    \hline
+    $\hookrightarrow$ Etapa 3 & \arquivo{etapa03.executar_etapa3} &
+    \arquivo{e3_pi.csv} & Tabela~\ref{tab:pi} \\
+    \hline
+    $\hookrightarrow$ Etapa 4 & \arquivo{etapa04.executar_etapa4} &
+    \arquivo{e4_espectro.csv}; \arquivo{e4_convergencia_*.png} &
+    Tabela~\ref{tab:espectro}; Figura~\ref{fig:convergencia} \\
+    \hline
+    $\hookrightarrow$ Etapa 5 & \arquivo{etapa05.executar_etapa5} &
+    \arquivo{e5_permanencia.csv}, \arquivo{e5_primeira_passagem.csv},
+    \arquivo{e5_M_*.csv}; \arquivo{e5_geom_nivel4_*.png} &
+    Tabela~\ref{tab:permanencia}; Figura~\ref{fig:geometrica} \\
+    \hline
+    $\hookrightarrow$ Etapa 6 & \arquivo{etapa06.executar_etapa6} &
+    \arquivo{e6_N_vermelho_*.csv}, \arquivo{e6_tempo_ate_vermelho.csv},
+    \arquivo{e6_B_verde_vermelho.csv}, \arquivo{e6_episodios_empiricos.csv},
+    \arquivo{e6_neumann.csv}; \arquivo{e6_neumann.png} & Tabela~\ref{tab:absorcao} \\
+    \hline
+    $\hookrightarrow$ Etapa 7 & \arquivo{etapa07.executar_etapa7} &
+    \arquivo{e7_P_treino_*.csv}, \arquivo{e7_pontuacoes.csv},
+    \arquivo{e7_previsao_2024_*.csv}; \arquivo{e7_previsao_2024_*.png} &
+    Tabela~\ref{tab:pontuacoes}; Figura~\ref{fig:previsao} \\
+    \hline
+    $\hookrightarrow$ Etapa 8 & \arquivo{etapa08.executar_etapa8} &
+    \arquivo{e8a_*.csv}; \arquivo{e8b_*.csv}; \arquivo{e8c_municipios.csv},
+    \arquivo{e8c_top10_pi4.csv}; \arquivo{e8c_pi4_vs_populacao.png} & Tabelas
+    \ref{tab:bic} e \ref{tab:municipios}; Figura~\ref{fig:populacao} \\
+    \hline
+    \texttt{python -m pytest} & \arquivo{tests/test_markov.py} & Nenhum arquivo; 71
+    testes aprovados & Seção~\ref{sec:ambiente} \\
+    \hline
+  \end{tabularx}
+  \fonte{Elaborado pelos autores.}
+\end{quadro}
+\endgroup
+
+
+%%% --------------------------------------------------------------------
+\chapter{Contribuição de cada integrante}
+\label{ap:contribuicao}
+
+\textbf{Danilo Sian Pimenta:} download e congelamento dos dados
+(\arquivo{src/download.py}); Etapa 1, auditoria e gráficos exploratórios
+(\arquivo{src/etapa01.py}); Etapa 2, estimação das matrizes e suavização de
+Laplace (\arquivo{src/etapa02.py}); e Etapa 5, permanência e primeira passagem
+(\arquivo{src/etapa05.py}).
+
+\textbf{Rafael Almeida Deps Caldeira:} Etapas 3, 4, 6, 7 e 8
+(\arquivo{src/markov.py} e \arquivo{src/etapa03.py} a \arquivo{src/etapa08.py}, exceto
+\arquivo{src/etapa05.py}); download da população do Censo 2022; script
+\arquivo{run_all.py}; conferências com o portal do InfoDengue e com o boletim da
+Sesa-ES; e testes automatizados.
+
+\textbf{Ambos:} redação e revisão do relatório, registro do uso de inteligência
+artificial (\arquivo{IA_REGISTRO.md}) e conferência dos resultados.
+
+\end{document}
